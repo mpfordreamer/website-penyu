@@ -1,0 +1,50 @@
+# Dependencies and local tooling
+/.tools/
+/.taste-skill/
+/vendor/
+/node_modules/
+
+# Local environment; keep the setup template
+/.env
+/.env.*
+!/.env.example
+
+# Generated frontend files and Laravel storage link
+/public/build/
+/public/hot
+/public/storage
+
+# Runtime files, uploaded data, and framework caches
+/storage/*.key
+/storage/app/private/*
+/storage/app/public/*
+/storage/logs/*
+/storage/framework/cache/data/*
+/storage/framework/cache/locks/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/framework/testing/*
+/bootstrap/cache/*.php
+/database/*.sqlite
+/database/*.sqlite-*
+
+# Test and tool caches
+/.phpunit.cache/
+/.phpunit.result.cache
+/.cache/
+
+# Personal editor settings and temporary files
+/.vscode/
+/.idea/
+/*.log
+/*.tmp
+/*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+[Dd]esktop.ini
+
+# Keep Laravel's directory placeholders
+!/storage/**/.gitignore
