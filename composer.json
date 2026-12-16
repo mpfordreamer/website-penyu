@@ -8,6 +8,7 @@
     "autoload-dev": {"psr-4": {"Tests\\": "tests/"}},
     "scripts": {
         "test": ["@php artisan test"],
+        "vercel": ["@composer check-platform-reqs --no-dev"],
         "post-autoload-dump": ["Illuminate\\Foundation\\ComposerScripts::postAutoloadDump", "@php artisan package:discover --ansi"]
     },
     "config": {"optimize-autoloader": true, "preferred-install": "dist", "sort-packages": true, "allow-plugins": {}},

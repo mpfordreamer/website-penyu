@@ -42,6 +42,13 @@ return [
                 ['title' => 'Confirm the details', 'body' => 'Agree on activities, time, cost, and visit arrangements with our team before coming.'],
             ],
         ],
+        'location' => [
+            'title' => 'Location and contact',
+            'address_label' => 'Location',
+            'contact_label' => 'Contact',
+            'map_title' => 'Map of Nusa Penida',
+            'note' => 'This map shows the Nusa Penida area. Contact our team to confirm your meeting point, or if the map does not load.',
+        ],
         'proof' => [
             'label' => 'From our gallery',
             'title' => 'Bulih Bali Activities in Photos',

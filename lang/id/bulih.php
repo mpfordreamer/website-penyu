@@ -42,6 +42,13 @@ return [
                 ['title' => 'Konfirmasikan detail', 'body' => 'Sepakati kegiatan, waktu, biaya, dan pengaturan kunjungan bersama tim sebelum datang.'],
             ],
         ],
+        'location' => [
+            'title' => 'Lokasi dan kontak',
+            'address_label' => 'Lokasi',
+            'contact_label' => 'Kontak',
+            'map_title' => 'Peta Nusa Penida',
+            'note' => 'Peta ini menampilkan wilayah Nusa Penida. Hubungi tim kami untuk mengonfirmasi titik pertemuan, atau jika peta tidak tampil.',
+        ],
         'proof' => [
             'label' => 'Dari galeri kami',
             'title' => 'Dokumentasi Kegiatan Bulih Bali',

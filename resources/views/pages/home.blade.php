@@ -69,6 +69,7 @@
         <a class="text-link" href="{{ route('guide') }}">{{ __('site.home.guide_link') }}</a>
     </div>
 </section>
+<x-location-section />
 <section id="visit-proof" class="container visit-section visit-proof" aria-labelledby="visit-proof-title">
     <div class="section-heading">
         <p class="section-label">{{ __('bulih.home.proof.label') }}</p>

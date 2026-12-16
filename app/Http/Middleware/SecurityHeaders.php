@@ -15,7 +15,8 @@ class SecurityHeaders
 
     public static function decorate($response, Request $request)
     {
-        $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://www.bulihbalinusapenida.org; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+        $mapFrames = $request->routeIs('home') ? "frame-src 'self' https://www.google.com; " : '';
+        $response->headers->set('Content-Security-Policy', "default-src 'self'; {$mapFrames}script-src 'self'; style-src 'self'; img-src 'self' data: https://www.bulihbalinusapenida.org; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
