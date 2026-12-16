@@ -1,0 +1,80 @@
+Penyu Nusa Dua environment requirements
+
+# Purpose
+This is a human-readable Laravel runtime and deployment checklist.
+It is not a Python dependency file. Do not run pip install -r requirements.txt.
+Penyu Nusa Dua is a real website; no demo or simulated inquiry flow is permitted.
+
+Required application runtime
+- PHP >=8.3, compatible with the chosen Laravel 13 release.
+- Composer 2.x.
+- Laravel 13.x managed by composer.json and composer.lock.
+- PHP extensions: ctype, curl, dom, fileinfo, filter, hash, mbstring,
+  openssl, pcre, PDO, session, tokenizer, xml.
+- pdo_mysql for the recommended production MySQL database.
+- MySQL 8.4 LTS is the recommended production target, with restricted
+  application credentials, backups and an approved restoration process.
+- Writable Laravel storage and bootstrap/cache with restricted permissions.
+- An application key, private session configuration and approved retention rules.
+- Complete English and Bahasa Indonesia content and translation resources.
+
+Required inquiry operations
+- Real database persistence and server-side validation, CSRF protection,
+  rate limiting, duplicate protection and session-authorized receipts.
+- Approved SMTP transport, sender identity and operator receiving mailbox.
+- Durable notification state, bounded retries and failure monitoring.
+- No visitor-supplied mail recipients or From headers.
+- A receipt confirms stored inquiry data, not a reservation or inbox delivery.
+- Real program, contact, privacy, visitor-policy and welfare information must
+  be approved before public collection and release.
+
+Production environment
+- APP_NAME="Penyu Nusa Dua"
+- APP_LOCALE=id and APP_FALLBACK_LOCALE=en.
+- Operational timezone approved by the owner.
+- Database, SMTP, session, retry and retention settings supplied securely.
+- HTTPS, public/ as the web root and production debug output disabled.
+- Keep .env, credentials, database files, logs and private storage out of Git
+  and outside public web access.
+- Live sending and deployment require explicit authorization.
+
+Development and verification
+- PHPUnit and compatible Laravel test dependencies from Composer.
+- A browser and loopback HTTP server for actual Laravel routes and POST behavior.
+- Check the chosen interpreter with php --version and php -m.
+- After installation, run composer check-platform-reqs, php artisan --version,
+  php artisan route:list and php artisan test.
+- Run tests against isolated databases and test mail transports, never
+  production records or unapproved real recipients.
+
+# Optional
+- pdo_sqlite for isolated tests or local development.
+- Node.js/npm only if a frontend build is adopted; plain Blade/public CSS/JS
+  do not require a frontend build.
+- No payment gateway, Redis or queue platform is required initially.
+
+Current verified environment (2026-12-08)
+- Existing XAMPP PHP 8.2.12 is incompatible with Laravel 13 and was not changed.
+- Composer: 2.9.5; Node.js: 26.14.0; npm: 10.8.1.
+- Approved portable PHP 8.4.28 in .tools/php84 executes successfully.
+  Required extensions and PDO MySQL/SQLite are enabled; system PATH is unchanged.
+- Archive SHA-256 matched the official published value:
+  c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed
+- Composer installed 104 packages, including Laravel 13.45.0, and created
+  composer.lock. All Composer platform requirements passed; none were bypassed.
+- Laravel tests passed: 21 tests, 337 assertions, 3.49 seconds. Tests use
+  isolated SQLite databases and test mail transports, not real recipients.
+- Blade view compilation passed; the application-only route list has 11 routes.
+- The locked dependency audit found no advisories or abandoned packages.
+  An initial Packagist timeout/cache warning cleared on a warning-free retry.
+- Source checks passed: PHP syntax, Composer manifest (unspecified-license
+  warning), PHPUnit XML, 185 interface translation keys and 13 validation keys
+  with matching placeholders, plus frontend JavaScript syntax.
+- Browser/mobile/keyboard checks, live SMTP and production verification have
+  not been run. No persistent development database setup or deployment occurred.
+- Do not modify XAMPP automatically or ignore Composer platform requirements.
+
+Dependency source of truth
+- composer.json/composer.lock: PHP and Laravel dependencies.
+- package.json and its lockfile: frontend dependencies only if used.
+- This file describes prerequisites; it does not install packages.

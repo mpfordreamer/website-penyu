@@ -1,0 +1,85 @@
+@extends('layouts.app')
+@section('title', __('bulih.home.meta_title'))
+@section('description', __('bulih.home.meta_description'))
+@section('body_class', 'home-page')
+@section('content')
+@php
+    $heroPath = '';
+    $heroSize = null;
+    $heroAlt = [];
+    foreach ([
+        [config('bulih.hero_image'), config('bulih.hero_alt')],
+        [config('bulih.hero_fallback_image'), config('bulih.hero_fallback_alt')],
+    ] as [$candidate, $alt]) {
+        if (! is_string($candidate) || ! str_starts_with($candidate, 'images/')
+            || str_contains($candidate, '..') || str_contains($candidate, ':')
+            || ! is_file(public_path($candidate)) || ! is_array($alt)
+            || trim((string) ($alt['en'] ?? '')) === '' || trim((string) ($alt['id'] ?? '')) === '') continue;
+        $size = @getimagesize(public_path($candidate));
+        if ($size && in_array($size['mime'], ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], true)) {
+            $heroPath = $candidate; $heroSize = $size; $heroAlt = $alt; break;
+        }
+    }
+@endphp
+<section id="hero" class="hero home-hero {{ $heroSize ? 'home-hero-with-image' : 'home-hero-text' }}" data-enter>
+    @if($heroSize)
+        <div class="hero-photo">
+            <img class="home-hero-image" src="{{ asset($heroPath) }}" alt="{{ $heroAlt[app()->getLocale()] }}" width="{{ $heroSize[0] }}" height="{{ $heroSize[1] }}" fetchpriority="high" loading="eager" decoding="async" data-hero-image data-enter-media>
+        </div>
+    @endif
+    <div class="container home-hero-copy">
+        <h1>{{ __('bulih.home.title') }}</h1>
+        <p class="lead home-hero-intro">{{ __('bulih.home.hero_intro') }}</p>
+        <div class="actions">
+            <x-reservation-link />
+            <a class="button btn button-outline-light" href="#visit-details">{{ __('bulih.home.details_link') }}</a>
+        </div>
+    </div>
+</section>
+<section id="more" class="container visit-section visit-planning" aria-labelledby="visit-planning-title">
+    <div class="visit-copy">
+        <p class="section-label">{{ __('bulih.home.planning.label') }}</p>
+        <h2 id="visit-planning-title">{{ __('bulih.home.planning.title') }}</h2>
+        <p class="lead">{{ __('bulih.home.planning.body') }}</p>
+        <p>{{ __('bulih.home.planning.solution') }}</p>
+    </div>
+</section>
+<section id="visit-details" class="visit-section visit-details" aria-labelledby="visit-details-title">
+    <div class="container section-heading">
+        <p class="section-label">{{ __('bulih.home.details.label') }}</p>
+        <h2 id="visit-details-title">{{ __('bulih.home.details.title') }}</h2>
+    </div>
+    <div class="visit-route" data-visit-route>
+        <div class="container visit-chapters">
+            @foreach(__('bulih.home.details.items') as $detail)
+                <article class="visit-chapter">
+                    <div class="visit-chapter-copy"><h3>{{ $detail['title'] }}</h3><p>{{ $detail['body'] }}</p></div>
+                    <x-bulih-photo :index="[4, 2, 0][$loop->index]" ratio="landscape" />
+                </article>
+            @endforeach
+        </div>
+    </div>
+    <div class="container visit-process">
+        <h3>{{ __('bulih.home.details.process_title') }}</h3>
+        <ol class="visit-steps">
+            @foreach(__('bulih.home.details.steps') as $step)
+                <li><h4>{{ $step['title'] }}</h4><p>{{ $step['body'] }}</p></li>
+            @endforeach
+        </ol>
+        <a class="text-link" href="{{ route('guide') }}">{{ __('site.home.guide_link') }}</a>
+    </div>
+</section>
+<section id="visit-proof" class="container visit-section visit-proof" aria-labelledby="visit-proof-title">
+    <div class="section-heading">
+        <p class="section-label">{{ __('bulih.home.proof.label') }}</p>
+        <h2 id="visit-proof-title">{{ __('bulih.home.proof.title') }}</h2>
+        <p class="lead">{{ __('bulih.home.proof.body') }}</p>
+    </div>
+    <div class="bulih-gallery">
+        @foreach([14, 0, 13, 1, 2, 4, 6, 7, 8, 11, 3, 5, 10, 9, 12] as $index)
+            <x-bulih-photo :index="$index" :ratio="in_array($index, [14, 4, 6, 7, 8, 11], true) ? 'portrait' : 'landscape'" />
+        @endforeach
+    </div>
+</section>
+<x-bulih-banner :reservation="true" id="reserve" />
+@endsection
