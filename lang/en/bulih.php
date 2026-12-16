@@ -47,7 +47,6 @@ return [
             'address_label' => 'Location',
             'contact_label' => 'Contact',
             'map_title' => 'Map of Nusa Penida',
-            'note' => 'This map shows the Nusa Penida area. Contact our team to confirm your meeting point, or if the map does not load.',
         ],
         'proof' => [
             'label' => 'From our gallery',
