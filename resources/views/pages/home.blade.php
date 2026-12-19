@@ -77,8 +77,8 @@
         <p class="lead">{{ __('bulih.home.proof.body') }}</p>
     </div>
     <div class="bulih-gallery">
-        @foreach([14, 0, 13, 1, 2, 4, 6, 7, 8, 11, 3, 5, 10, 9, 12] as $index)
-            <x-bulih-photo :index="$index" :ratio="in_array($index, [14, 4, 6, 7, 8, 11], true) ? 'portrait' : 'landscape'" />
+        @foreach([14, 0, 13, 1, 2, 6, 7, 8, 11, 3, 5, 10, 9, 12] as $index)
+            <x-bulih-photo :index="$index" :ratio="in_array($index, [14, 6, 7, 8, 11], true) ? 'portrait' : 'landscape'" />
         @endforeach
     </div>
 </section>
