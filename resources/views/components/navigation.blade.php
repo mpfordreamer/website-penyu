@@ -1,17 +1,26 @@
-@props(['locale', 'filters' => [], 'categories' => [], 'experience' => null])
-@php($navigationPages = ['home', 'about', 'contact', 'donation', 'gallery'])
+@props(['locale', 'filters' => [], 'categories' => [], 'experience' => null, 'articleSlug' => null])
+@php
+    $navigationPages = [
+        'home' => ['route' => 'home', 'active' => 'home'],
+        'about' => ['route' => 'about', 'active' => 'about'],
+        'articles' => ['route' => 'articles.index', 'active' => 'articles.*'],
+        'contact' => ['route' => 'contact', 'active' => 'contact'],
+        'donation' => ['route' => 'donation', 'active' => 'donation'],
+        'gallery' => ['route' => 'gallery', 'active' => 'gallery'],
+    ];
+@endphp
 <div class="container navigation">
     <a class="wordmark" href="{{ route('home', ['locale' => $locale]) }}" aria-label="{{ config('bulih.name') }}">
-        <img class="brand-logo" src="{{ asset('images/logo.png') }}" alt="{{ config('bulih.name') }}" width="239" height="163" loading="eager" decoding="async">
+        <img class="brand-logo" src="{{ asset('images/balibulih-logo.webp') }}" alt="{{ config('bulih.name') }}" width="1500" height="1500" loading="eager" decoding="async">
         <span class="brand-text">{{ config('bulih.name') }}</span>
     </a>
     <nav class="desktop-nav" aria-label="{{ __('site.nav.primary') }}">
-        @foreach($navigationPages as $page)
-            <a href="{{ route($page, ['locale' => $locale]) }}" @if(request()->routeIs($page)) aria-current="page" @endif>{{ __('bulih.nav.'.$page) }}</a>
+        @foreach($navigationPages as $label => $item)
+            <a href="{{ route($item['route'], ['locale' => $locale]) }}" @if(request()->routeIs($item['active'])) aria-current="page" @endif>{{ __('bulih.nav.'.$label) }}</a>
         @endforeach
     </nav>
     <div class="navigation-actions">
-        <x-language-switcher :locale="$locale" :filters="$filters" :categories="$categories" :experience="$experience" :compact="true" />
+        <x-language-switcher :locale="$locale" :filters="$filters" :categories="$categories" :experience="$experience" :article-slug="$articleSlug" :compact="true" />
         <div class="desktop-tools">
             <x-reservation-link :compact="true" />
         </div>
@@ -23,8 +32,8 @@
             <div class="menu-content">
                 <x-reservation-link :compact="true" class="menu-reservation" />
                 <nav class="primary-nav" aria-label="{{ __('site.nav.primary') }}">
-                    @foreach($navigationPages as $page)
-                        <a href="{{ route($page, ['locale' => $locale]) }}" @if(request()->routeIs($page)) aria-current="page" @endif>{{ __('bulih.nav.'.$page) }}</a>
+                    @foreach($navigationPages as $label => $item)
+                        <a href="{{ route($item['route'], ['locale' => $locale]) }}" @if(request()->routeIs($item['active'])) aria-current="page" @endif>{{ __('bulih.nav.'.$label) }}</a>
                     @endforeach
                 </nav>
             </div>

@@ -31,12 +31,12 @@ return [
         'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.31-1.jpeg',
         'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.32-3.jpeg',
         'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.33-2.jpeg',
-        'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/3295b9_24a1c22cf988437da22237c9b8e30484mv2_d_1920_1280_s_2.avif',
+        'images/bulih-hero-high-res.jpg',
     ],
     'gallery_sizes' => [
         [1200, 800], [500, 375], [800, 460], [955, 716], [1200, 1600],
         [720, 540], [720, 960], [720, 960], [720, 960], [720, 404],
-        [720, 540], [720, 960], [720, 540], [555, 317], [980, 653],
+        [720, 540], [720, 960], [720, 540], [555, 317], [1920, 1280],
     ],
     'gallery_alt' => [
         'en' => [

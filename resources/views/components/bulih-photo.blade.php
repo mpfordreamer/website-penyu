@@ -1,6 +1,7 @@
 @props(['index' => 0, 'moment' => false, 'eager' => false, 'ratio' => 'standard'])
 @php
-    $photoUrl = config('bulih.gallery')[$index];
+    $rawPhoto = config('bulih.gallery')[$index];
+    $photoUrl = str_starts_with($rawPhoto, 'http') ? $rawPhoto : asset($rawPhoto);
     $photoAlt = config('bulih.gallery_alt.'.app()->getLocale())[$index];
     [$photoWidth, $photoHeight] = config('bulih.gallery_sizes')[$index];
 @endphp

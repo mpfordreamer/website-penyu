@@ -1,5 +1,7 @@
 <!doctype html>
-@php($siteLocale = in_array(app()->getLocale(), ['en', 'id'], true) ? app()->getLocale() : 'en')
+@php
+    $siteLocale = in_array(app()->getLocale(), ['en', 'id'], true) ? app()->getLocale() : 'en';
+@endphp
 <html lang="{{ $siteLocale }}" data-type="place" data-motion="live">
 <head>
     <meta charset="utf-8">
@@ -11,7 +13,7 @@
     <meta name="description" content="@yield('description', __('bulih.home.meta_description'))">
     <meta property="og:title" content="@yield('title') | {{ config('bulih.name') }}">
     <meta property="og:description" content="@yield('description', __('bulih.home.meta_description'))">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:image" content="{{ asset('images/bulih-hero-high-res.jpg') }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#F7F9FC">
@@ -19,7 +21,16 @@
     @if(app()->isProduction() && str_starts_with((string) config('app.url'), 'https://'))
         <link rel="canonical" href="{{ rtrim(config('app.url'), '/').'/'.request()->path() }}">
     @endif
-    <link rel="icon" type="image/webp" sizes="200x200" href="{{ asset('images/penyu.webp') }}">
+    @php
+        $hreflangRoutes = ['home', 'about', 'articles.index', 'articles.show', 'donation', 'gallery', 'contact', 'guide'];
+        $currentRouteName = request()->route()?->getName();
+        $hreflangParams = $currentRouteName === 'articles.show' && is_string($articleSlug ?? null) ? ['slug' => $articleSlug] : [];
+    @endphp
+    @if(in_array($currentRouteName, $hreflangRoutes, true) && ($currentRouteName !== 'articles.show' || $hreflangParams !== []))
+        <link rel="alternate" hreflang="en" href="{{ route($currentRouteName, array_merge($hreflangParams, ['locale' => 'en'])) }}">
+        <link rel="alternate" hreflang="id" href="{{ route($currentRouteName, array_merge($hreflangParams, ['locale' => 'id'])) }}">
+    @endif
+    <link rel="icon" type="image/webp" sizes="1500x1500" href="{{ asset('images/balibulih-logo2.webp') }}">
     <title>@yield('title') | {{ config('bulih.name') }}</title>
     <link rel="stylesheet" href="{{ asset('css/penyu.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/taste/motion/motion.css') }}">
@@ -31,7 +42,7 @@
 <body class="@yield('body_class')">
     <a class="skip-link" href="#main-content">{{ __('site.accessibility.skip') }}</a>
     <header class="site-header">
-        <x-navigation :locale="$siteLocale" :filters="$filters ?? []" :categories="$categories ?? []" :experience="$experience ?? null" />
+        <x-navigation :locale="$siteLocale" :filters="$filters ?? []" :categories="$categories ?? []" :experience="$experience ?? null" :article-slug="$articleSlug ?? null" />
     </header>
     <main id="main-content" tabindex="-1">
         @yield('content')
@@ -41,14 +52,14 @@
         <div class="container footer-layout">
             <div>
                 <a class="wordmark" href="{{ route('home', ['locale' => $siteLocale]) }}" aria-label="{{ config('bulih.name') }}">
-                    <img class="brand-logo" src="{{ asset('images/logo.png') }}" alt="{{ config('bulih.name') }}" width="239" height="163" loading="lazy" decoding="async">
+                    <img class="brand-logo" src="{{ asset('images/balibulih-logo.webp') }}" alt="{{ config('bulih.name') }}" width="1500" height="1500" loading="lazy" decoding="async">
                     <span class="brand-text">{{ config('bulih.name') }}</span>
                 </a>
             </div>
             <nav aria-label="{{ __('bulih.nav.menu') }}">
                 <h2 class="footer-heading">{{ __('bulih.nav.menu') }}</h2>
-                @foreach(['home', 'about', 'contact', 'donation', 'gallery'] as $page)
-                    <a href="{{ route($page, ['locale' => $siteLocale]) }}">{{ __('bulih.nav.'.$page) }}</a>
+                @foreach(['home' => 'home', 'about' => 'about', 'articles' => 'articles.index', 'contact' => 'contact', 'donation' => 'donation', 'gallery' => 'gallery'] as $label => $routeName)
+                    <a href="{{ route($routeName, ['locale' => $siteLocale]) }}">{{ __('bulih.nav.'.$label) }}</a>
                 @endforeach
             </nav>
             <div class="bulih-footer-contact">

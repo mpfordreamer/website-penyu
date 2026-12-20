@@ -1,9 +1,16 @@
-@props(['locale', 'filters' => [], 'categories' => [], 'experience' => null, 'compact' => false])
+@props(['locale', 'filters' => [], 'categories' => [], 'experience' => null, 'articleSlug' => null, 'compact' => false])
 @php
-    $allowedRoutes = ['home', 'about', 'donation', 'gallery', 'experiences.index', 'experiences.show', 'guide', 'inquiries.create', 'inquiries.receipt', 'contact', 'privacy', 'terms'];
+    $allowedRoutes = ['home', 'about', 'articles.index', 'articles.show', 'donation', 'gallery', 'experiences.index', 'experiences.show', 'guide', 'inquiries.create', 'inquiries.receipt', 'contact', 'privacy', 'terms'];
     $currentName = request()->route()?->getName();
     $counterpart = in_array($currentName, $allowedRoutes, true) ? $currentName : 'home';
     $publicParams = [];
+    if ($counterpart === 'articles.show') {
+        if (is_string($articleSlug) && $articleSlug !== '') {
+            $publicParams['slug'] = $articleSlug;
+        } else {
+            $counterpart = 'articles.index';
+        }
+    }
     if ($counterpart === 'experiences.show') {
         $slug = $experience instanceof \Illuminate\Database\Eloquent\Model ? $experience->getRouteKey() : null;
         if (is_string($slug) && $slug !== '') {
