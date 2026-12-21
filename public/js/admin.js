@@ -1,5 +1,37 @@
 'use strict';
 (() => {
+    const passwordToggle = document.querySelector('[data-password-toggle]');
+    const passwordField = document.querySelector('#password');
+    if (passwordToggle && passwordField) {
+        const setPasswordVisible = visible => {
+            passwordField.type = visible ? 'text' : 'password';
+            passwordToggle.setAttribute('aria-label', visible ? 'Sembunyikan password' : 'Tampilkan password');
+            passwordToggle.querySelector('[data-password-slash]').toggleAttribute('hidden', !visible);
+        };
+        passwordToggle.hidden = false;
+        passwordToggle.addEventListener('click', () => setPasswordVisible(passwordField.type === 'password'));
+        window.addEventListener('pageshow', () => setPasswordVisible(false));
+    }
+    const articleMenus = document.querySelectorAll('[data-article-menu]');
+    articleMenus.forEach(menu => {
+        menu.addEventListener('toggle', () => {
+            if (menu.open) articleMenus.forEach(other => { if (other !== menu) other.open = false; });
+        });
+    });
+    for (const eventName of ['pointerdown', 'focusin']) {
+        document.addEventListener(eventName, event => {
+            articleMenus.forEach(menu => { if (menu.open && !menu.contains(event.target)) menu.open = false; });
+        });
+    }
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        articleMenus.forEach(menu => {
+            if (!menu.open) return;
+            const focusWasInside = menu.contains(document.activeElement);
+            menu.open = false;
+            if (focusWasInside) menu.querySelector('summary').focus();
+        });
+    });
     const sections = document.querySelector('[data-sections]');
     const reindex = () => sections?.querySelectorAll('[data-section]').forEach((section, index) => {
         for (const [field, marker] of [['heading', 'heading'], ['text', 'text']]) {

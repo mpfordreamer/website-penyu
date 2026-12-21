@@ -15,8 +15,20 @@
 </div>
 <ul class="admin-articles">
 @forelse($articles as $article)
+    @php($articleTitle = $article->translations->firstWhere('locale', 'en')?->title ?? $article->translations->first()?->title ?? $article->slug)
     <li class="admin-article">
-        <div><h2>{{ $article->translations->firstWhere('locale', 'en')?->title ?? $article->translations->first()?->title ?? $article->slug }}</h2><p class="admin-slug">{{ $article->slug }}</p></div>
+        <div class="admin-article__heading">
+            <div><h2>{{ $articleTitle }}</h2><p class="admin-slug">{{ $article->slug }}</p></div>
+            @unless($article->trashed())
+                <details class="admin-article-menu" data-article-menu>
+                    <summary aria-label="Aksi artikel {{ $articleTitle }}"><span aria-hidden="true">&#8942;</span></summary>
+                    <div class="admin-article-menu__links">
+                        <a href="{{ route('admin.articles.edit', ['article' => $article, 'locale' => 'en']) }}" lang="en">Edit</a>
+                        <a href="{{ route('admin.articles.delete', $article) }}" lang="en">Delete</a>
+                    </div>
+                </details>
+            @endunless
+        </div>
         <dl class="admin-article__meta">
             <div><dt>Penulis</dt><dd>{{ $article->writer_name ?: 'Belum diisi' }}</dd></div>
             <div><dt>Perubahan terakhir</dt><dd><time datetime="{{ $article->updated_at->toIso8601String() }}">{{ $article->updated_at->timezone('Asia/Makassar')->format('d M Y H:i') }} WITA</time></dd></div>
@@ -25,14 +37,11 @@
                 <div><dt>{{ $label }}</dt><dd>{{ $version ? ($version->status === 'published' ? 'Terbit' : 'Draf') : 'Belum tersedia' }}</dd></div>
             @endforeach
         </dl>
-        <div class="admin-actions">
-            @if($article->trashed())
+        @if($article->trashed())
+            <div class="admin-actions">
                 <form action="{{ route('admin.articles.restore', $article->id) }}" method="post">@csrf<button class="button button-secondary" type="submit">Pulihkan artikel</button></form>
-            @else
-                @foreach(['en' => 'Inggris', 'id' => 'Indonesia'] as $language => $label)<a href="{{ route('admin.articles.edit', ['article' => $article, 'locale' => $language]) }}">Edit {{ $label }}</a>@endforeach
-                <a href="{{ route('admin.articles.delete', $article) }}">Pindahkan ke Sampah</a>
-            @endif
-        </div>
+            </div>
+        @endif
     </li>
 @empty
     <li class="admin-empty">{{ request('q') ? 'Tidak ada artikel yang sesuai pencarian.' : (request()->boolean('trash') ? 'Sampah kosong. Artikel yang dihapus dapat dipulihkan di sini.' : 'Belum ada artikel. Tambahkan artikel pertama untuk mulai menulis.') }}</li>
