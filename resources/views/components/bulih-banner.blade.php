@@ -14,7 +14,7 @@
             <p>{{ __($reservation ? 'bulih.home.closing.body' : 'bulih.banner.body') }}</p>
             <div class="actions">
                 @if($reservation)
-                    <x-reservation-link />
+                    <x-reservation-link placement="closing" />
                     <a class="button btn button-outline-light" href="{{ route('donation') }}">{{ __('bulih.nav.donation') }}</a>
                 @else
                     <a class="button btn" href="{{ route('donation') }}">{{ __('bulih.banner.link') }}</a>

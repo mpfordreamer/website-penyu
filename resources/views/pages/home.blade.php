@@ -31,7 +31,7 @@
         <h1>{{ __('bulih.home.title') }}</h1>
         <p class="lead home-hero-intro">{{ __('bulih.home.hero_intro') }}</p>
         <div class="actions">
-            <x-reservation-link />
+            <x-reservation-link placement="hero" />
             <a class="button btn button-outline-light" href="#visit-details">{{ __('bulih.home.details_link') }}</a>
         </div>
     </div>
@@ -78,9 +78,6 @@
     </div>
     <x-bulih-gallery />
 </section>
-@php
-    $homeArticles = __('articles.items');
-@endphp
 <section id="articles" class="visit-section home-articles" aria-labelledby="home-articles-title">
     <div class="container">
         <div class="section-heading home-articles__heading">
@@ -95,38 +92,38 @@
             @php
                 $leadSlug = array_key_first($homeArticles);
                 $leadArticle = $homeArticles[$leadSlug];
-                $leadImg = $leadArticle['image_index'];
                 $otherArticles = array_slice($homeArticles, 1, 2, true);
             @endphp
             <div class="home-articles__grid">
                 <article class="home-articles__lead">
-                    <a class="home-articles__media" href="{{ route('articles.show', ['slug' => $leadSlug]) }}">
-                        <img src="{{ config('bulih.gallery')[$leadImg] }}" alt="{{ config('bulih.gallery_alt.'.app()->getLocale())[$leadImg] }}" width="{{ config('bulih.gallery_sizes')[$leadImg][0] }}" height="{{ config('bulih.gallery_sizes')[$leadImg][1] }}" loading="lazy" decoding="async">
-                    </a>
+                    @if($leadArticle['photo'])
+                        <a class="home-articles__media" href="{{ route('articles.show', ['slug' => $leadSlug]) }}" data-image-frame>
+                            <x-article-image :photo="$leadArticle['photo']" />
+                        </a>
+                    @endif
                     <p class="section-label">{{ $leadArticle['topic'] }}</p>
                     <h3><a href="{{ route('articles.show', ['slug' => $leadSlug]) }}">{{ $leadArticle['title'] }}</a></h3>
                     <p>{{ $leadArticle['summary'] }}</p>
-                    <a class="text-link" href="{{ route('articles.show', ['slug' => $leadSlug]) }}">{{ __('bulih.home.articles.read_more') }}</a>
                 </article>
                 <div class="home-articles__list">
                     @foreach($otherArticles as $slug => $item)
-                        @php
-                            $itemImg = $item['image_index'];
-                        @endphp
-                        <article class="home-articles__item">
-                            <a class="home-articles__thumb" href="{{ route('articles.show', ['slug' => $slug]) }}">
-                                <img src="{{ config('bulih.gallery')[$itemImg] }}" alt="{{ config('bulih.gallery_alt.'.app()->getLocale())[$itemImg] }}" width="{{ config('bulih.gallery_sizes')[$itemImg][0] }}" height="{{ config('bulih.gallery_sizes')[$itemImg][1] }}" loading="lazy" decoding="async">
-                            </a>
+                        <article class="home-articles__item{{ $item['photo'] ? '' : ' home-articles__item--text' }}">
+                            @if($item['photo'])
+                                <a class="home-articles__thumb" href="{{ route('articles.show', ['slug' => $slug]) }}" data-image-frame>
+                                    <x-article-image :photo="$item['photo']" />
+                                </a>
+                            @endif
                             <div class="home-articles__item-copy">
                                 <p class="section-label">{{ $item['topic'] }}</p>
                                 <h3><a href="{{ route('articles.show', ['slug' => $slug]) }}">{{ $item['title'] }}</a></h3>
                                 <p>{{ $item['summary'] }}</p>
-                                <a class="text-link" href="{{ route('articles.show', ['slug' => $slug]) }}">{{ __('bulih.home.articles.read_more') }}</a>
                             </div>
                         </article>
                     @endforeach
                 </div>
             </div>
+        @else
+            <p>{{ __('articles.empty') }}</p>
         @endif
     </div>
 </section>

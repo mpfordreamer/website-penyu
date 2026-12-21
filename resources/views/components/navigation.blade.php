@@ -1,4 +1,4 @@
-@props(['locale', 'filters' => [], 'categories' => [], 'experience' => null, 'articleSlug' => null])
+@props(['locale', 'filters' => [], 'categories' => [], 'experience' => null, 'articleSlug' => null, 'articleLocales' => []])
 @php
     $navigationPages = [
         'home' => ['route' => 'home', 'active' => 'home'],
@@ -20,9 +20,9 @@
         @endforeach
     </nav>
     <div class="navigation-actions">
-        <x-language-switcher :locale="$locale" :filters="$filters" :categories="$categories" :experience="$experience" :article-slug="$articleSlug" :compact="true" />
+        <x-language-switcher :locale="$locale" :filters="$filters" :categories="$categories" :experience="$experience" :article-slug="$articleSlug" :article-locales="$articleLocales" :compact="true" />
         <div class="desktop-tools">
-            <x-reservation-link :compact="true" />
+            <x-reservation-link :compact="true" placement="header_desktop" />
         </div>
         <details class="site-menu" data-menu>
             <summary>
@@ -30,7 +30,7 @@
                 <span class="sr-only">{{ __('site.nav.menu') }}</span>
             </summary>
             <div class="menu-content">
-                <x-reservation-link :compact="true" class="menu-reservation" />
+                <x-reservation-link :compact="true" class="menu-reservation" placement="header_mobile" />
                 <nav class="primary-nav" aria-label="{{ __('site.nav.primary') }}">
                     @foreach($navigationPages as $label => $item)
                         <a href="{{ route($item['route'], ['locale' => $locale]) }}" @if(request()->routeIs($item['active'])) aria-current="page" @endif>{{ __('bulih.nav.'.$label) }}</a>

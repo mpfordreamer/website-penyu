@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\PageController;
@@ -7,6 +10,27 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect('/'.config('penyu.default_locale', 'en')));
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [PageController::class, 'robots'])->name('robots');
+Route::get('/article-images/{article}/{file}', [ArticleController::class, 'photo'])->whereNumber('article')->where('file', '[a-f0-9-]+\.(jpg|png|webp)')->name('article.photo');
+Route::prefix('admin')->name('admin.')->group(function (): void {
+    Route::middleware('guest:admin')->group(function (): void {
+        Route::get('/login', [AuthController::class, 'create'])->name('login');
+        Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+    });
+    Route::middleware('auth:admin')->group(function (): void {
+        Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+        Route::get('/', [ArticleController::class, 'index'])->name('articles.index');
+        Route::get('/articles/create', [ArticleController::class, 'create'])->name('articles.create');
+        Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store');
+        Route::get('/articles/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
+        Route::put('/articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
+        Route::get('/articles/{article}/preview/{locale}', [ArticleController::class, 'preview'])->where('locale', 'en|id')->name('articles.preview');
+        Route::get('/articles/{article}/delete', [ArticleController::class, 'confirm'])->name('articles.delete');
+        Route::delete('/articles/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy');
+        Route::post('/articles/{article}/restore', [ArticleController::class, 'restore'])->whereNumber('article')->name('articles.restore');
+        Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
+    });
+});
 Route::prefix('{locale}')->where(['locale' => 'en|id'])->group(function (): void {
     Route::get('/', [PageController::class, 'home'])->name('home');
     Route::get('/about', [PageController::class, 'about'])->name('about');

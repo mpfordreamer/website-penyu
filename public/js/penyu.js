@@ -14,18 +14,6 @@
         heroImage.addEventListener('error', hideFailedHero);
         if (heroImage.complete && heroImage.naturalWidth === 0) hideFailedHero();
     }
-    document.querySelectorAll('[data-bulih-image]').forEach((photo) => {
-        const showFallback = () => {
-            const frame = photo.closest('[data-image-frame]');
-            if (!frame) return;
-            photo.hidden = true;
-            const fallback = frame.querySelector('[data-image-fallback]');
-            if (fallback) fallback.hidden = false;
-            frame.dataset.imageUnavailable = 'true';
-        };
-        photo.addEventListener('error', showFallback);
-        if (photo.complete && photo.naturalWidth === 0) showFallback();
-    });
     const route = document.querySelector('[data-visit-route]');
     if (route && typeof window.IntersectionObserver === 'function') {
         const chapters = [...route.querySelectorAll('.visit-chapter')];

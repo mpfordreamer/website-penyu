@@ -5,10 +5,14 @@ namespace App\Console\Commands;
 use App\Models\Experience;
 use App\Models\Inquiry;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 class CheckRelease extends Command
 {
     protected $signature = 'penyu:check-release';
+
     protected $description = 'Check required production configuration without sending messages';
 
     public function handle(): int
@@ -31,6 +35,15 @@ class CheckRelease extends Command
             'Approved hero media' => $heroSize && in_array($heroSize['mime'], ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], true)
                 && trim((string) config('bulih.hero_alt.en')) !== '' && trim((string) config('bulih.hero_alt.id')) !== '',
         ];
+        try {
+            DB::connection()->getPdo();
+            $checks['Article database connected'] = true;
+            $checks['Article tables available'] = Schema::hasTable('articles') && Schema::hasTable('article_translations');
+        } catch (Throwable) {
+            $checks['Article database connected'] = false;
+            $checks['Article tables available'] = false;
+        }
+        $checks['Production MySQL selected'] = config('database.default') === 'mysql';
         if ($inquiriesEnabled) {
             $checks['Inquiry privacy/retention approved'] = Inquiry::accepting();
             $checks['Visitor terms approved'] = config('penyu.terms_approved')
@@ -42,10 +55,9 @@ class CheckRelease extends Command
             $checks['SMTP transport configured'] = config('mail.default') === 'smtp'
                 && (bool) config('mail.mailers.smtp.host') && (bool) config('mail.from.address');
         }
-        if ($inquiriesEnabled || $notificationsEnabled) {
-            $checks['Production MySQL selected'] = config('database.default') === 'mysql';
+        foreach ($checks as $label => $passed) {
+            $this->line(($passed ? 'PASS ' : 'MISSING ').$label);
         }
-        foreach ($checks as $label => $passed) $this->line(($passed ? 'PASS ' : 'MISSING ').$label);
         $this->line('Owner review of permits, welfare, policy text, media rights, backups and monitoring remains required.');
 
         return in_array(false, array_map('boolval', $checks), true) ? self::FAILURE : self::SUCCESS;

@@ -1,4 +1,4 @@
-@props(['locale', 'filters' => [], 'categories' => [], 'experience' => null, 'articleSlug' => null, 'compact' => false])
+@props(['locale', 'filters' => [], 'categories' => [], 'experience' => null, 'articleSlug' => null, 'articleLocales' => [], 'compact' => false])
 @php
     $allowedRoutes = ['home', 'about', 'articles.index', 'articles.show', 'donation', 'gallery', 'experiences.index', 'experiences.show', 'guide', 'inquiries.create', 'inquiries.receipt', 'contact', 'privacy', 'terms'];
     $currentName = request()->route()?->getName();
@@ -53,9 +53,14 @@
                         <span class="sr-only">({{ __('site.accessibility.current_language') }})</span>
                     </span>
                 @else
-                    <a class="language-option" href="{{ route($counterpart, array_merge($publicParams, ['locale' => $targetLocale])) }}" lang="{{ $targetLocale }}" hreflang="{{ $targetLocale }}" data-language-link>
+                    @php
+                        $missingTranslation = $counterpart === 'articles.show' && ! in_array($targetLocale, $articleLocales, true);
+                        $targetRoute = $missingTranslation ? 'articles.index' : $counterpart;
+                        $targetParams = $missingTranslation ? [] : $publicParams;
+                    @endphp
+                    <a class="language-option" href="{{ route($targetRoute, array_merge($targetParams, ['locale' => $targetLocale])) }}" lang="{{ $targetLocale }}" hreflang="{{ $targetLocale }}" data-language-link>
                         {!! $flags[$targetLocale] !!}
-                        <span>{{ $languageName }}</span>
+                        <span>{{ $languageName }}@if($missingTranslation) · {{ __('articles.language_index', [], $targetLocale) }}@endif</span>
                     </a>
                 @endif
             @endforeach

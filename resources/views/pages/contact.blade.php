@@ -35,7 +35,7 @@
             <div><dt>{{ __('bulih.contact.phone_heading') }}</dt><dd><a href="tel:{{ config('bulih.contact_phone') }}">{{ config('bulih.contact_phone') }}</a></dd></div>
             <div><dt>{{ __('bulih.contact.address_heading') }}</dt><dd>{{ config('bulih.contact_address') }}</dd></div>
             @if(config('bulih.whatsapp_url'))
-                <div><dt>WhatsApp</dt><dd><a data-whatsapp-contact href="{{ config('bulih.whatsapp_url') }}" target="_blank" rel="noopener noreferrer">{{ __('site.contact.whatsapp_chat') }}</a></dd></div>
+            <div><dt>WhatsApp</dt><dd><a data-whatsapp-contact data-analytics-action="whatsapp_clicked" data-analytics-placement="contact" href="{{ config('bulih.whatsapp_url') }}" target="_blank" rel="noopener noreferrer">{{ __('site.contact.whatsapp_chat') }}</a></dd></div>
             @endif
         </dl>
         <x-bulih-photo :index="6" :moment="true" ratio="portrait" />

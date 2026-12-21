@@ -1,6 +1,87 @@
 # Bulih Bali
 
-Website Laravel 13 dengan homepage bisnis untuk kunjungan wisata dan edukasi konservasi penyu di Bulih Bali. Homepage memakai lima section: **Hero → Masalah & Solusi → Detail Penawaran → Bukti Kredibilitas → CTA Penutup**. Reservasi dilakukan melalui WhatsApp publik lalu dikonfirmasi bersama tim. About, Contact, Donation, dan Gallery mempertahankan konten pendukung sebelumnya. Bahasa Inggris menjadi bahasa utama dengan terjemahan Indonesia; `/` mengarahkan ke `/en`.
+Website Laravel 13 untuk kunjungan wisata dan edukasi konservasi penyu di Bulih Bali. Homepage memuat hero, masalah dan solusi, detail kunjungan, lokasi, dokumentasi, artikel, dan ajakan reservasi. Reservasi dilakukan melalui WhatsApp lalu dikonfirmasi bersama tim. About, Contact, Donation, dan Gallery mempertahankan konten pendukung sebelumnya. Bahasa Inggris menjadi bahasa utama dengan terjemahan Indonesia. `/` mengarahkan ke `/en`.
+
+## Admin artikel dan Docker
+
+Backend lokal sekarang menggunakan Docker dengan PHP 8.4, Apache, MySQL 8.4, dan scheduler Laravel. Buka [admin artikel](http://127.0.0.1:8080/admin) dan gunakan username `balibulihpenyu` dengan password yang diberikan sebelumnya. Password tidak disimpan sebagai teks biasa dalam source atau dokumentasi.
+
+| Layanan Compose | Nama container | Fungsi |
+| --- | --- | --- |
+| `app` | `bulih-bali-app` | Backend Laravel dan Apache yang melayani website serta admin |
+| `db` | `bulih-bali-db` | Database MySQL untuk artikel, akun, dan analitik |
+| `scheduler` | `bulih-bali-scheduler` | Menjalankan jadwal Laravel di latar belakang |
+
+Nama container ditetapkan tanpa akhiran nomor. Nama layanan tetap sama sehingga perintah Compose dan koneksi `DB_HOST=db` tetap berlaku. Konfigurasi ini menyediakan satu instance setiap layanan pada satu mesin Docker.
+
+Scheduler memakai image aplikasi yang sama dengan proses `php artisan schedule:work`. Tugas harian yang aktif membersihkan analitik di luar retensi 90 hari. Percobaan ulang notifikasi dan pembersihan permintaan kunjungan hanya dijalankan jika fitur terkait diaktifkan. Penulisan artikel SEO otomatis belum ditambahkan.
+
+Database lokal ditetapkan sebagai `bulih` dalam Compose dan `.env.docker`. Penetapan tersebut mencegah variabel `DB_DATABASE` pada terminal, misalnya path SQLite, mengubah database yang diperiksa container MySQL. Volume `bulih-bali_mysql_data` dan `bulih-bali_app_storage` tetap digunakan. Perubahan nama container ini berlaku untuk Docker lokal. Deployment Vercel versi admin terbaru belum diuji.
+
+Bukti pemeriksaan nama, kesehatan layanan, dan preservasi data tersedia dalam [implementasi nama container Docker](docs/plans/docker-container-names.md).
+
+Admin menyediakan tambah dan edit artikel, upload foto, pratinjau privat, penerbitan bahasa Inggris dan Indonesia secara terpisah, Sampah, pemulihan, serta [analisis klik](http://127.0.0.1:8080/admin/analytics). Palet Compass dan font Instrument sama dengan website utama. Admin memakai autentikasi Laravel, tanpa registrasi publik atau akun pelanggan.
+
+Tiga artikel dan enam terjemahan sudah dipindahkan dari SQLite ke MySQL dan diverifikasi. `.env.docker` sudah disiapkan untuk mesin ini dan diabaikan Git. Jangan menimpa file tersebut atau mengganti kunci aplikasi yang sudah digunakan.
+
+Untuk menjalankan kembali layanan yang sudah dibangun, gunakan perintah berikut dari folder proyek.
+
+```powershell
+docker compose --env-file .env.docker up -d
+docker compose --env-file .env.docker ps
+```
+
+Source dimasukkan ke image. Setelah mengubah kode, bangun ulang aplikasi dan pertahankan volume data.
+
+```powershell
+docker compose --env-file .env.docker build app
+docker compose --env-file .env.docker run --rm app php artisan migrate --force
+docker compose --env-file .env.docker up -d app scheduler
+```
+
+Jangan menjalankan server PHP lama pada port 8080 bersamaan dengan Docker. `docker compose down` mempertahankan volume bernama, sedangkan opsi `-v` menghapus data dan tidak digunakan dalam alur ini. Contoh konfigurasi untuk instalasi baru tersedia di `.env.docker.example`. Isi rahasia dan kunci yang valid sebelum menjalankan instalasi baru.
+
+### Jika terminal gagal membuka port 8080
+
+Pesan `Failed to listen on 127.0.0.1:8080` dapat muncul ketika `artisan serve` mencoba membuka port yang sudah dipakai container aplikasi. Pada pemeriksaan proyek ini, Docker menjalankan website di port 8080 dan halaman admin mengembalikan HTTP 200.
+
+Gunakan perintah Docker pada bagian ini untuk menjalankan backend, lalu buka `http://127.0.0.1:8080/admin`. Server berjalan di latar belakang setelah `up -d`, sehingga terminal boleh ditutup. Tulis perintah PowerShell dalam satu baris tanpa tanda `\` tambahan di akhir. Pertahankan layanan Docker dan volume database yang sudah tersedia.
+
+Analitik mencatat tampilan halaman dan klik CTA reservasi/WhatsApp secara first-party, tanpa cookie analitik atau identitas pengunjung lintas halaman. Laporan memakai tujuh hari lengkap hingga kemarin dalam WITA, dengan retensi 90 hari. Klik WhatsApp belum membuktikan reservasi dikonfirmasi. Data sebelum aktivasi tidak tersedia, sehingga laporan awal dapat kosong.
+
+Verifikasi terakhir menghasilkan 80 tes dengan 3.055 asersi pada SQLite dalam memori, 29 tes dengan 369 asersi pada MySQL khusus pengujian, serta pemeriksaan browser pada empat lebar layar. Login akun sebenarnya, transfer data, dan persistensi volume setelah pembuatan ulang container sudah diperiksa. Cadangan SQLite, dump MySQL, dan arsip foto tersedia secara lokal di `.tools/docker-transfer/` dan diabaikan Git. Dump MySQL berhasil dipulihkan ke database pengujian terpisah.
+
+Dokumen [implementasi admin dan analitik](docs/plans/admin-articles-click-analytics.md) memuat skema tabel, termasuk penulis dan tanggal, definisi metrik, bukti pengujian, dan Delivery Gate manual. Verifikasi ini tidak mencakup deployment, audit pembaca layar, trafik produksi, atau konfirmasi reservasi otomatis.
+
+## Database artikel dan SEO
+
+Artikel memakai tabel `articles` dan `article_translations`, termasuk nama penulis, tipe penulis, konten, metadata SEO, status, dan tanggal publikasi/tinjauan/perubahan per bahasa. Artikel Inggris dan Indonesia dapat diterbitkan secara terpisah. Artikel awal menggunakan Bulih Bali sebagai organisasi penulis. Tanggal publikasi asli yang belum diketahui tetap kosong.
+
+Skema lengkap, keputusan, dan bukti verifikasi tersedia pada [database artikel dan SEO](docs/plans/article-database-seo.md).
+
+Setelah memverifikasi target database dan membuat cadangan, jalankan migrasi tanpa reset lalu impor artikel awal.
+
+```powershell
+.\.tools\php84\php.exe artisan migrate --no-interaction
+.\.tools\php84\php.exe artisan articles:import-current
+```
+
+Perintah impor awal mengisi tiga artikel dengan enam versi bahasa dan tidak menimpa terjemahan yang sudah tersedia. Struktur JSON tersedia pada `database/seeders/data/articles.json`. Impor berikutnya menghasilkan draf.
+
+```powershell
+.\.tools\php84\php.exe artisan articles:import "path/to/articles.json" --dry-run
+.\.tools\php84\php.exe artisan articles:import "path/to/articles.json"
+.\.tools\php84\php.exe artisan articles:review "article-slug" en
+.\.tools\php84\php.exe artisan articles:publish "article-slug" en
+```
+
+Manusia memeriksa isi dan sumber sebelum menjalankan publikasi. File impor tidak menerima status atau tanggal persetujuan. Artikel terbit dan metadata bersama yang dapat memengaruhinya dilindungi dari perubahan melalui importer. Pembaruan artikel terbit sekarang tersedia melalui admin dengan konfirmasi tinjauan. Integrasi n8n/Make belum dibuat.
+
+Homepage, daftar artikel, artikel terkait, dan sitemap hanya menampilkan versi terbit. Metadata mencakup gambar artikel, penulis, tanggal yang diketahui, canonical, hreflang, dan JSON-LD. Lingkungan lokal tetap noindex. Halaman yang memerlukan database tidak menyamarkan kegagalan koneksi sebagai daftar kosong.
+
+Database persisten sekarang diperlukan untuk homepage dan artikel. Produksi memakai MySQL sesuai konfigurasi proyek, termasuk bila dijalankan di Vercel. Sediakan database serta migrasi/impor sebelum merilis kode yang membacanya. `.env` tidak diubah dan website tidak diterbitkan pada implementasi ini.
+
+Pengujian terbaru menghasilkan 65 tes Laravel lulus dengan 2.860 asersi dan sembilan tes JavaScript lulus. Browser memeriksa 144 kombinasi tampilan, mencatat 68 klik, dan menghasilkan nol error aplikasi. Enam screenshot ditinjau. Log juga memuat 105 error dari skrip adblock360 yang disisipkan lingkungan serta 318 error jaringan, terutama pemblokiran proxy dan skenario kegagalan yang sengaja diuji. Tidak ada pesan WhatsApp dikirim. Delivery Gate manual beserta batas aksesibilitas, sumber, dan pengujian produksi dicatat dalam dokumen database artikel. Bagian riwayat di bawah mencatat hasil revisi sebelumnya.
 
 ## Status verifikasi saat ini
 
@@ -82,9 +163,9 @@ Pemeriksaan kartu dengan program nyata masih menunggu data yang disetujui. Konfi
 
 Laravel 13 memerlukan PHP 8.3 atau lebih baru. PHP 8.2.12 bawaan XAMPP tidak kompatibel dan tidak diubah. Arsip resmi PHP portable 8.4.28 berada di folder [.tools](.tools/) yang diabaikan oleh Git. Nilai SHA-256 yang dipublikasikan telah diverifikasi, dan PHP tersebut kini dapat dijalankan. PATH sistem tidak diubah. Lihat [requirements.txt](requirements.txt).
 
-### Konfigurasi awal lokal
+### Riwayat konfigurasi lokal sebelum Docker
 
-Pada proyek lokal ini, kunci aplikasi dan database sudah disiapkan. Untuk menjalankan server kembali, langsung gunakan bagian **Jalankan melalui terminal PowerShell** di bawah. Langkah konfigurasi berikut hanya diperlukan pada instalasi lokal yang belum disiapkan.
+Bagian ini mencatat konfigurasi SQLite dan PHP portable sebelum perpindahan ke Docker. Untuk menjalankan website saat ini, gunakan bagian **Admin artikel dan Docker** di atas. Database MySQL dan environment Docker sudah disiapkan, sehingga langkah historis berikut tidak perlu diulang untuk instalasi ini.
 
 Buka **Terminal → New Terminal** di VS Code, pilih **PowerShell**, lalu masuk ke folder proyek:
 
@@ -125,31 +206,11 @@ if (-not (Test-Path "database/database.sqlite")) { New-Item -ItemType File "data
 
 Jangan menggunakan `migrate:fresh` atau mereset database yang sudah berisi data. Jangan menjalankan migrasi pada database yang sudah ada sebelum memverifikasi targetnya. SQLite lokal digunakan untuk pengembangan terisolasi; konfigurasi produksi ditujukan untuk MySQL.
 
-### Jalankan melalui terminal PowerShell
+### Riwayat server PHP sebelum Docker
 
-Setelah konfigurasi awal selesai, jalankan:
+Server PHP portable pernah digunakan untuk pemeriksaan lokal sebelum Docker. Port 8080 sekarang dikelola container aplikasi. Instruksi menjalankan server PHP kedua di port tersebut sudah dihapus untuk mencegah benturan.
 
-```powershell
-cd "C:\Users\dewam\Dokumen\Project AI and Website\Website-Penyu"
-.\.tools\php84\php.exe artisan serve --host=127.0.0.1 --port=8080
-```
-
-Jika server proyek sudah berjalan pada 8080, cukup buka browser; tidak perlu menjalankan server kedua. Port 8000 saat pemeriksaan digunakan Apache, sehingga proyek ini menggunakan 8080 tanpa mengubah XAMPP.
-
-Setelah muncul `Server running`, buka:
-
-- Bahasa Indonesia: http://127.0.0.1:8080/id
-- Bahasa Inggris: http://127.0.0.1:8080/en
-
-Biarkan terminal tetap terbuka. Tekan **Ctrl+C** pada terminal server proyek untuk menghentikannya. Tidak perlu menyalakan Apache XAMPP atau menjalankan npm. Jika pengaturan baru belum terbaca, hentikan dan jalankan ulang hanya server proyek ini.
-
-Untuk menjalankan ulang pengujian otomatis:
-
-```powershell
-.\.tools\php84\php.exe artisan test --compact
-```
-
-CSS/JavaScript di folder publik tidak memerlukan proses build npm. Jangan memasukkan kunci aplikasi yang dihasilkan, database lokal, atau kredensial ke Git.
+Website Indonesia tersedia di `http://127.0.0.1:8080/id`, website Inggris di `http://127.0.0.1:8080/en`, dan admin di `http://127.0.0.1:8080/admin`. Pengujian Docker dengan database serta storage terpisah dijelaskan dalam [dokumen admin artikel](docs/plans/admin-articles-click-analytics.md).
 
 ### Jika muncul HTTP 500
 
@@ -184,4 +245,4 @@ Jalankan `php artisan penyu:check-release` sebelum rilis. Keberhasilan pemeriksa
 
 ## Persyaratan desain dan bisnis
 
-Lihat [audit dan revisi UI](docs/plans/bulih-bali-ui-audit.md) dan [implementasi konten](docs/plans/conservation-content.md) untuk cakupan terbaru. Nama publik website adalah Bulih Bali; pengaturan Penyu lama tetap digunakan oleh fitur katalog/inquiry. Cakupan ini tidak mencakup panel admin/CMS, gateway pembayaran, pengelola inventaris waktu nyata, atau sistem akun pelanggan.
+Lihat [audit dan revisi UI](docs/plans/bulih-bali-ui-audit.md), [implementasi konten](docs/plans/conservation-content.md), dan [admin artikel](docs/plans/admin-articles-click-analytics.md) untuk cakupan terbaru. Nama publik website adalah Bulih Bali. Pengaturan Penyu lama tetap digunakan oleh fitur katalog/inquiry. Admin hanya mengelola artikel dan analisis klik. Gateway pembayaran, inventaris waktu nyata, dan akun pelanggan belum dibuat.

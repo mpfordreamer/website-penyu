@@ -3,12 +3,6 @@
 @section('description', $article['meta_description'])
 @section('og_type', 'article')
 @section('content')
-@php
-    $imgIndex = $article['image_index'];
-    $imgUrl = config('bulih.gallery')[$imgIndex];
-    $imgAlt = config('bulih.gallery_alt.'.app()->getLocale())[$imgIndex];
-    [$imgW, $imgH] = config('bulih.gallery_sizes')[$imgIndex];
-@endphp
 <div class="container page-space article-page">
     <nav class="article-breadcrumb" aria-label="{{ __('articles.breadcrumb_label') }}">
         <ol>
@@ -21,10 +15,20 @@
         <header class="hero article-detail__header" data-enter>
             <p class="section-label">{{ $article['topic'] }}</p>
             <h1>{{ $article['title'] }}</h1>
+            <div class="article-meta">
+                @if($article['writer_name'])<span>{{ __('articles.writer') }} {{ $article['writer_name'] }}</span>@endif
+                @foreach(['published_at' => 'published', 'content_updated_at' => 'updated'] as $field => $label)
+                    @if($article[$field])
+                        <span>{{ __('articles.'.$label) }} <time datetime="{{ $article[$field]->toIso8601String() }}">{{ $article[$field]->copy()->timezone(config('app.timezone'))->locale(app()->getLocale())->isoFormat('D MMMM YYYY') }}</time></span>
+                    @endif
+                @endforeach
+            </div>
             <p class="lead">{{ $article['summary'] }}</p>
-            <figure class="photo-frame photo-frame--landscape article-detail__photo">
-                <img src="{{ $imgUrl }}" alt="{{ $imgAlt }}" width="{{ $imgW }}" height="{{ $imgH }}" loading="eager" fetchpriority="high" decoding="async">
-            </figure>
+            @if($article['photo'])
+                <figure class="photo-frame photo-frame--landscape article-detail__photo" data-image-frame>
+                    <x-article-image :photo="$article['photo']" :eager="true" />
+                </figure>
+            @endif
         </header>
         <div class="prose article-detail__body">
             @foreach($article['sections'] as $section)
@@ -50,6 +54,10 @@
             <h2>{{ __('articles.visit_cta_title') }}</h2>
             <p>{{ __('articles.visit_cta_body') }}</p>
             <x-reservation-link />
+            <nav class="article-supporting" aria-label="{{ __('articles.supporting_title') }}">
+                <a href="{{ route('about') }}">{{ __('bulih.nav.about') }}</a>
+                <a href="{{ route('guide') }}">{{ __('site.nav.guide') }}</a>
+            </nav>
         </aside>
     </article>
     @if(! empty($related))

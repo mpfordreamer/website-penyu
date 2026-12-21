@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Schedule;
 
+Schedule::command('analytics:prune')->daily()->withoutOverlapping()->when(fn () => config('analytics.enabled'));
+
 Schedule::command('inquiries:retry-notifications')->everyMinute()->withoutOverlapping()
     ->when(fn () => config('penyu.notifications_enabled'));
 

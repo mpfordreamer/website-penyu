@@ -8,25 +8,26 @@
         <p class="lead">{{ __('articles.intro') }}</p>
     </header>
     <div class="article-index">
-        @foreach($articles as $slug => $item)
+        @forelse($articles as $item)
             @php
-                $imgIndex = $item['image_index'];
-                $imgUrl = config('bulih.gallery')[$imgIndex];
-                $imgAlt = config('bulih.gallery_alt.'.app()->getLocale())[$imgIndex];
-                [$imgW, $imgH] = config('bulih.gallery_sizes')[$imgIndex];
+                $slug = $item['slug'];
             @endphp
-            <article class="article-entry">
-                <a class="article-entry__media" href="{{ route('articles.show', ['slug' => $slug]) }}">
-                    <img src="{{ $imgUrl }}" alt="{{ $imgAlt }}" width="{{ $imgW }}" height="{{ $imgH }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" @if($loop->first) fetchpriority="high" @endif decoding="async">
-                </a>
+            <article class="article-entry{{ $item['photo'] ? '' : ' article-entry--text' }}">
+                @if($item['photo'])
+                    <a class="article-entry__media" href="{{ route('articles.show', ['slug' => $slug]) }}" data-image-frame>
+                        <x-article-image :photo="$item['photo']" :eager="$loop->first" />
+                    </a>
+                @endif
                 <div class="article-entry__body">
                     <p class="section-label">{{ $item['topic'] }}</p>
                     <h2><a href="{{ route('articles.show', ['slug' => $slug]) }}">{{ $item['title'] }}</a></h2>
                     <p>{{ $item['summary'] }}</p>
-                    <a class="text-link" href="{{ route('articles.show', ['slug' => $slug]) }}">{{ __('bulih.home.articles.read_more') }}</a>
                 </div>
             </article>
-        @endforeach
+        @empty
+            <p class="lead">{{ __('articles.empty') }}</p>
+        @endforelse
     </div>
+    <x-article-pagination :paginator="$articles" />
 </div>
 @endsection

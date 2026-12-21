@@ -14,6 +14,9 @@ class SetLocale
         if (! in_array($locale, ['en', 'id'], true)) {
             $locale = config('penyu.default_locale', 'en');
         }
+        if ($request->is('admin', 'admin/*')) {
+            $locale = 'id';
+        }
         app()->setLocale($locale);
         URL::defaults(['locale' => $locale]);
 
