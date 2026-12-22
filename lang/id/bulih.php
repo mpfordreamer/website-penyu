@@ -70,7 +70,7 @@ return [
     'banner' => [
         'title' => 'Mari Jaga Laut Kita Tetap Hidup',
         'body' => 'Selamatkan Penyu, Lindungi Laut Kita!',
-        'link' => 'donasi',
+        'link' => 'Donasi',
     ],
     'about' => [
         'title' => 'Tentang kami',
