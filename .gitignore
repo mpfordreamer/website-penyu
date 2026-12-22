@@ -7,6 +7,7 @@
 # Local references and archived planning
 /reference/
 /Implementation_plan.md
+/docs/plans/
 
 # Machine-specific Claude configuration
 /.claude/settings.local.json

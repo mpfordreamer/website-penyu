@@ -151,7 +151,7 @@ section[id], input, select, textarea { scroll-margin-block: 7.75rem; }
 .bulih-gallery .photo-frame--pair { aspect-ratio: 3 / 2; }
 .bulih-gallery .photo-frame--wide-triple { aspect-ratio: 16 / 10; }
 .bulih-gallery .photo-frame--portrait { aspect-ratio: 3 / 4; }
-.bulih-gallery :is([data-photo-index="6"], [data-photo-index="7"], [data-photo-index="8"], [data-photo-index="11"]) img { object-position: 50% 25%; }
+.bulih-gallery :is([data-photo-index="6"], [data-photo-index="7"], [data-photo-index="8"]) img { object-position: 50% 25%; }
 .visit-proof-grid .photo-frame--portrait { grid-row: span 2; }
 .visit-route [data-photo-index="4"] img { object-position: 50% 35%; }
 #visit-proof .section-heading { padding-bottom: 1.25rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); }
@@ -345,10 +345,11 @@ textarea { resize: vertical; }
 .language-dialog .actions { margin-top: 1.5rem; }
 
 @media (min-width: 40rem) {
-    .bulih-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .bulih-gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+    .bulih-gallery .photo-frame { grid-column: span 3; }
     .bulih-gallery .photo-frame--pair { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
     .bulih-gallery .photo-frame--wide-triple { aspect-ratio: 4 / 3; }
-    .bulih-gallery .photo-frame--portrait { aspect-ratio: 3 / 4; }
+    .bulih-gallery .photo-frame--portrait { grid-column: span 2; aspect-ratio: 3 / 4; }
     .bulih-initiative-grid, .bulih-testimonials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .home-hero .actions > a { width: auto; }
     .catalog-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 1.5rem; }
@@ -440,7 +441,7 @@ textarea { resize: vertical; }
     .bulih-gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); }
     .bulih-gallery .photo-frame--pair, .bulih-gallery .photo-frame--triple { grid-column: span 4; aspect-ratio: 4 / 3; }
     .bulih-gallery .photo-frame--wide-triple { grid-column: span 4; aspect-ratio: 16 / 10; }
-    .bulih-gallery .photo-frame--portrait { grid-column: span 3; aspect-ratio: 3 / 4; }
+    .bulih-gallery .photo-frame--portrait { grid-column: span 4; aspect-ratio: 3 / 4; }
     .footer-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
