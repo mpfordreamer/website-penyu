@@ -34,15 +34,15 @@ return [
         'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.31.jpeg',
         'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.32-2.jpeg',
         'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.31-2.jpeg',
-        'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.31-1.jpeg',
-        'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.32-3.jpeg',
+        // Photo indices are stored on articles; preserve the removed photo's gap.
+        12 => 'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.32-3.jpeg',
         'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-08-at-15.00.33-2.jpeg',
         'images/bulih-hero-high-res.jpg',
     ],
     'gallery_sizes' => [
         [1200, 800], [500, 375], [800, 460], [955, 716], [1200, 1600],
         [720, 540], [720, 960], [720, 960], [720, 960], [720, 404],
-        [720, 540], [720, 960], [720, 540], [555, 317], [1920, 1280],
+        [720, 540], 12 => [720, 540], [555, 317], [1920, 1280],
     ],
     'gallery_alt' => [
         'en' => [
@@ -57,8 +57,7 @@ return [
             'A green iguana resting on a branch',
             'A person beside turtle eggs in a sand enclosure',
             'A crowd wading in shallow coastal water',
-            'A visitor holding a snake indoors',
-            'A turtle conservation banner on the beach',
+            12 => 'A turtle conservation banner on the beach',
             'Two sea turtles beside the water',
             'Divers swimming beside a sea turtle over a reef',
         ],
@@ -74,8 +73,7 @@ return [
             'Iguana hijau beristirahat di dahan',
             'Seseorang di samping telur penyu dalam area berpasir',
             'Rombongan berjalan di perairan pantai yang dangkal',
-            'Pengunjung memegang ular di dalam ruangan',
-            'Spanduk konservasi penyu di pantai',
+            12 => 'Spanduk konservasi penyu di pantai',
             'Dua penyu di tepi air',
             'Penyelam berenang di samping penyu di atas terumbu',
         ],

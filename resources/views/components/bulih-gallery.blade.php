@@ -1,22 +1,21 @@
 @props(['eagerFirst' => false])
 @php
-    $galleryOrder = [0, 3, 5, 10, 12, 1, 2, 9, 13, 6, 7, 8];
-    $galleryRatios = [
-        0 => 'pair',
-        2 => 'wide-triple',
-        9 => 'wide-triple',
-        13 => 'wide-triple',
-        6 => 'portrait',
-        7 => 'portrait',
-        8 => 'portrait',
+    $galleryRows = [
+        ['style' => 'pair', 'photos' => [0, 3]],
+        ['style' => 'portraits', 'photos' => [6, 7, 8]],
+        ['style' => 'details', 'photos' => [12, 9, 13, 1]],
+        ['style' => 'activities', 'photos' => [5, 10, 2]],
     ];
 @endphp
 <div class="bulih-gallery">
-    @foreach($galleryOrder as $index)
-        <x-bulih-photo
-            :index="$index"
-            :eager="$eagerFirst && $loop->first"
-            :ratio="$galleryRatios[$index] ?? 'triple'"
-        />
+    @foreach($galleryRows as $row)
+        <div class="bulih-gallery__row bulih-gallery__row--{{ $row['style'] }}">
+            @foreach($row['photos'] as $index)
+                <x-bulih-photo
+                    :index="$index"
+                    :eager="$eagerFirst && $loop->parent->first && $loop->first"
+                />
+            @endforeach
+        </div>
     @endforeach
 </div>
