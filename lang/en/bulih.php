@@ -70,7 +70,7 @@ return [
     'banner' => [
         'title' => 'Let’s Keep Our Oceans Alive',
         'body' => 'Save the Turtles, Protect Our Oceans!',
-        'link' => 'donation',
+        'link' => 'Donation',
     ],
     'about' => [
         'title' => 'About us',
