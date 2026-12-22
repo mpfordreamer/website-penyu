@@ -54,7 +54,15 @@
             @foreach(__('bulih.home.details.items') as $detail)
                 <article class="visit-chapter">
                     <div class="visit-chapter-copy"><h3>{{ $detail['title'] }}</h3><p>{{ $detail['body'] }}</p></div>
-                    <x-bulih-photo :index="[4, 2, 0][$loop->index]" ratio="landscape" />
+                    @php
+                        $chapterPhoto = null;
+                        if ($loop->last) {
+                            $chapterPhoto = config('bulih.visit_planning_photo');
+                            $chapterPhoto['url'] = asset($chapterPhoto['path']);
+                            $chapterPhoto['alt'] = $chapterPhoto['alt'][app()->getLocale()];
+                        }
+                    @endphp
+                    <x-bulih-photo :index="[0, 2, 0][$loop->index]" :photo="$chapterPhoto" ratio="landscape" />
                 </article>
             @endforeach
         </div>

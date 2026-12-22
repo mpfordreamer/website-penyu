@@ -15,6 +15,12 @@ return [
     'hero_alt' => ['en' => 'Sea turtle swimming over a reef with divers in the background', 'id' => 'Penyu berenang di atas terumbu dengan penyelam di latar belakang'],
     'hero_fallback_image' => 'images/bulih-hero.avif',
     'hero_fallback_alt' => ['en' => 'Sea turtle swimming over a reef with divers in the background', 'id' => 'Penyu berenang di atas terumbu dengan penyelam di latar belakang'],
+    'visit_planning_photo' => [
+        'path' => 'images/visit-planning.jpeg',
+        'width' => 738,
+        'height' => 375,
+        'alt' => ['en' => 'Sea turtle swim ming underwater in blue water.', 'id' => 'Penyu berenang di bawah air berwarna biru.'],
+    ],
     'contact_address' => 'Ped, Kec. Nusa Penida, Kabupaten Klungkung, Bali 80771',
     'gallery' => [
         'https://www.bulihbalinusapenida.org/wp-content/uploads/2025/03/1000549705.jpg',
