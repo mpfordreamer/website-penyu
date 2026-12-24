@@ -1,0 +1,46 @@
+{
+  "key": "penyu",
+  "adapter": "laravel",
+  "path": "database/ai-articles/{slug}.json",
+  "domain": "",
+  "name": "Bulih Bali",
+  "languages": ["en", "id"],
+  "writer_name": "Bulih Bali",
+  "writer_type": "Organization",
+  "tone": "Tenang, jelas, dan hormat pada satwa. Kalimat pendek. Tanpa janji dan tanpa ajakan berlebihan.",
+  "audience": "Calon pengunjung dan pembaca umum yang ingin memahami konservasi penyu di Nusa Penida.",
+  "brand_facts": [
+    "Bulih Bali Turtle Conservation dimulai pada Januari 2025 sebagai perluasan dari Pulau Pudut, Nusa Dua.",
+    "Lokasi di Ped, Kecamatan Nusa Penida, Kabupaten Klungkung, Bali.",
+    "Menurut Bulih Bali, kegiatannya meliputi penyelamatan, rehabilitasi, dan edukasi bersama masyarakat setempat.",
+    "Menurut Bulih Bali, tim bekerja sama dengan BKSDA Bali.",
+    "Jadwal, biaya, dan kegiatan yang tersedia dikonfirmasi langsung kepada tim lewat WhatsApp.",
+    "Pengunjung tidak boleh menyentuh, memberi makan, atau mengejar penyu."
+  ],
+  "trusted_domains": [
+    "fisheries.noaa.gov",
+    "iucnredlist.org",
+    "ksda-bali.go.id"
+  ],
+  "categories": [
+    ["Conservation", "Konservasi"],
+    ["Field Notes", "Catatan Lapangan"],
+    ["Visitor Guide", "Panduan Pengunjung"]
+  ],
+  "max_per_day": 2,
+  "images": [
+    { "image_index": 0, "alt": { "en": "Sea turtle at the water’s edge on a beach", "id": "Penyu di tepi air pada sebuah pantai" } },
+    { "image_index": 1, "alt": { "en": "A group holding sea turtles on the beach", "id": "Rombongan memegang penyu di pantai" } },
+    { "image_index": 2, "alt": { "en": "People gathered behind sea turtles on the sand", "id": "Orang-orang berkumpul di belakang penyu di atas pasir" } },
+    { "image_index": 3, "alt": { "en": "A group beside sea turtles on the beach", "id": "Rombongan di samping penyu di pantai" } },
+    { "image_index": 4, "alt": { "en": "A person holding a turtle in a blue pool", "id": "Seseorang memegang penyu di kolam biru" } },
+    { "image_index": 5, "alt": { "en": "People wading in shallow water with turtles", "id": "Orang-orang berjalan di perairan dangkal bersama penyu" } },
+    { "image_index": 6, "alt": { "en": "A person standing among turtles in a pool", "id": "Seseorang berdiri di antara penyu di kolam" } },
+    { "image_index": 7, "alt": { "en": "A person beside turtle eggs and hatchlings in a sand enclosure", "id": "Seseorang di samping telur penyu dan tukik dalam area berpasir" } },
+    { "image_index": 9, "alt": { "en": "A person beside turtle eggs in a sand enclosure", "id": "Seseorang di samping telur penyu dalam area berpasir" } },
+    { "image_index": 10, "alt": { "en": "A crowd wading in shallow coastal water", "id": "Rombongan berjalan di perairan pantai yang dangkal" } },
+    { "image_index": 12, "alt": { "en": "A turtle conservation banner on the beach", "id": "Spanduk konservasi penyu di pantai" } },
+    { "image_index": 13, "alt": { "en": "Two sea turtles beside the water", "id": "Dua penyu di tepi air" } },
+    { "image_index": 14, "alt": { "en": "Divers swimming beside a sea turtle over a reef", "id": "Penyelam berenang di samping penyu di atas terumbu" } }
+  ]
+}

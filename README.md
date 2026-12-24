@@ -14,7 +14,7 @@ Backend lokal sekarang menggunakan Docker dengan PHP 8.4, Apache, MySQL 8.4, dan
 
 Nama container ditetapkan tanpa akhiran nomor. Nama layanan tetap sama sehingga perintah Compose dan koneksi `DB_HOST=db` tetap berlaku. Konfigurasi ini menyediakan satu instance setiap layanan pada satu mesin Docker.
 
-Scheduler memakai image aplikasi yang sama dengan proses `php artisan schedule:work`. Tugas harian yang aktif membersihkan analitik di luar retensi 90 hari. Percobaan ulang notifikasi dan pembersihan permintaan kunjungan hanya dijalankan jika fitur terkait diaktifkan. Penulisan artikel SEO otomatis belum ditambahkan.
+Scheduler memakai image aplikasi yang sama dengan proses `php artisan schedule:work`. Tugas harian yang aktif membersihkan analitik di luar retensi 90 hari. Percobaan ulang notifikasi dan pembersihan permintaan kunjungan hanya dijalankan jika fitur terkait diaktifkan. Setiap menit, scheduler juga mengirim topik artikel ke mesin penulis dan mengambil hasilnya, bila `ARTICLE_ENGINE_URL` diisi.
 
 Database lokal ditetapkan sebagai `bulih` dalam Compose dan `.env.docker`. Penetapan tersebut mencegah variabel `DB_DATABASE` pada terminal, misalnya path SQLite, mengubah database yang diperiksa container MySQL. Volume `bulih-bali_mysql_data` dan `bulih-bali_app_storage` tetap digunakan. Perubahan nama container ini berlaku untuk Docker lokal. Deployment Vercel versi admin terbaru belum diuji.
 
@@ -53,6 +53,22 @@ Verifikasi terakhir menghasilkan 80 tes dengan 3.055 asersi pada SQLite dalam me
 
 Dokumen [implementasi admin dan analitik](docs/plans/admin-articles-click-analytics.md) memuat skema tabel, termasuk penulis dan tanggal, definisi metrik, bukti pengujian, dan Delivery Gate manual. Verifikasi ini tidak mencakup deployment, audit pembaca layar, trafik produksi, atau konfirmasi reservasi otomatis.
 
+## Tulis artikel dengan AI
+
+Ketik topiknya saja. Hasilnya selalu draf bahasa Inggris dan Indonesia, dan manusia yang menerbitkan.
+
+- **Tim atau klien:** isi **Topik artikel** di halaman admin artikel, lalu klik **Tulis artikel**. Tahapnya diperbarui sekitar satu menit sekali. Setelah selesai, klik **Buka draf** dan baca **Perlu diperiksa** serta **Bukti dari sumber**.
+- **Dari VS Code:** ketik `/tulis-artikel` dan topiknya di Claude Code. Hasilnya tersimpan di `database/ai-articles/<slug>.json`. Masukkan sebagai draf dengan `php artisan articles:import database/ai-articles/<slug>.json`.
+
+Kotak topik memerlukan mesin penulis dari proyek terpisah, SEO-Automation, serta dua nilai di environment. Bila `ARTICLE_ENGINE_URL` kosong, kotaknya tidak tampil dan website berjalan seperti biasa.
+
+| Nilai | Isi |
+|---|---|
+| `ARTICLE_ENGINE_URL` | Alamat mesin, misalnya `http://seo-automation:8080` |
+| `ARTICLE_ENGINE_TOKEN` | Token yang sama dengan `TOKEN_PENYU` di mesin |
+
+Pengaturan gaya, fakta usaha, dan kategori untuk skill ada di `.claude/skills/tulis-artikel/website.json`. Folder skill itu salinan dari SEO-Automation, jadi ubah di sana lalu salin ulang. Langkah pemasangan di server ada di [panduan VPS](docs/deployment/ubuntu-24-04.md).
+
 ## Database artikel dan SEO
 
 Artikel memakai tabel `articles` dan `article_translations`, termasuk nama penulis, tipe penulis, konten, metadata SEO, status, dan tanggal publikasi/tinjauan/perubahan per bahasa. Artikel Inggris dan Indonesia dapat diterbitkan secara terpisah. Artikel awal menggunakan Bulih Bali sebagai organisasi penulis. Tanggal publikasi asli yang belum diketahui tetap kosong.
@@ -75,7 +91,7 @@ Perintah impor awal mengisi tiga artikel dengan enam versi bahasa dan tidak meni
 .\.tools\php84\php.exe artisan articles:publish "article-slug" en
 ```
 
-Manusia memeriksa isi dan sumber sebelum menjalankan publikasi. File impor tidak menerima status atau tanggal persetujuan. Artikel terbit dan metadata bersama yang dapat memengaruhinya dilindungi dari perubahan melalui importer. Pembaruan artikel terbit sekarang tersedia melalui admin dengan konfirmasi tinjauan. Integrasi n8n/Make belum dibuat.
+Manusia memeriksa isi dan sumber sebelum menjalankan publikasi. File impor tidak menerima status atau tanggal persetujuan. Artikel terbit dan metadata bersama yang dapat memengaruhinya dilindungi dari perubahan melalui importer. Pembaruan artikel terbit sekarang tersedia melalui admin dengan konfirmasi tinjauan.
 
 Homepage, daftar artikel, artikel terkait, dan sitemap hanya menampilkan versi terbit. Metadata mencakup gambar artikel, penulis, tanggal yang diketahui, canonical, hreflang, dan JSON-LD. Lingkungan lokal tetap noindex. Halaman yang memerlukan database tidak menyamarkan kegagalan koneksi sebagai daftar kosong.
 

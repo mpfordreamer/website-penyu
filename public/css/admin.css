@@ -27,6 +27,20 @@
 .admin-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 2rem; }
 .admin-search { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
 .admin-search label { display: grid; gap: .5rem; }
+.admin-topic { display: grid; gap: .75rem; padding: clamp(1.25rem, 3vw, 2rem); margin-bottom: 2.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.admin-topic__form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: .5rem; }
+.admin-topic__form label { display: grid; gap: .5rem; flex: 1 1 18rem; min-width: 0; font-weight: 500; }
+.admin-topic__form input { width: 100%; min-width: 0; }
+.admin-topic summary { min-height: 44px; padding-block: .6rem; font-weight: 500; }
+.admin-topic ul, .admin-steps { margin: 0; padding: 0; list-style: none; }
+.admin-request { display: grid; gap: .5rem; padding-block: 1.25rem; border-top: 1px solid var(--line); }
+.admin-request h3 { font-size: 1.25rem; line-height: 1.35; }
+.admin-request a { display: inline-block; padding-block: .6rem; }
+.admin-notes a { display: block; width: fit-content; }
+.admin-steps { display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: var(--muted); }
+.admin-topic li + li { margin-top: 0; }
+.admin-steps [aria-current="step"] { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; }
+.admin-topic .admin-notes { display: grid; gap: .75rem; padding: .25rem 0 .75rem 1.25rem; list-style: disc; }
 .admin-articles { margin: 0; padding: 0; list-style: none; }
 .admin-article { padding-block: 2rem; border-top: 1px solid var(--line); }
 .admin-article__heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: start; }

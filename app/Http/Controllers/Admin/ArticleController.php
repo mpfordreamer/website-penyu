@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
+use App\Models\ArticleRequest;
 use App\Services\ArticleEditor;
+use App\Services\ArticleEngine;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +26,12 @@ class ArticleController extends Controller
             $articles->where(fn ($query) => $query->where('slug', 'like', $pattern)->orWhereHas('translations', fn ($translations) => $translations->where('title', 'like', $pattern)));
         }
 
-        return view('admin.articles.index', ['articles' => $articles->orderByDesc('updated_at')->orderByDesc('id')->paginate(15)->withQueryString()]);
+        $showRequests = ArticleEngine::enabled() && ! $request->boolean('trash');
+
+        return view('admin.articles.index', [
+            'articles' => $articles->orderByDesc('updated_at')->orderByDesc('id')->paginate(15)->withQueryString(),
+            'articleRequests' => $showRequests ? ArticleRequest::with('article.translations')->latest()->latest('id')->limit(10)->get() : null,
+        ]);
     }
 
     public function create(Request $request)

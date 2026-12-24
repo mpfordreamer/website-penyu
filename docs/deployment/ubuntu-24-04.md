@@ -45,7 +45,30 @@ sudo docker compose --env-file .env.docker logs --tail=100 app scheduler
 sudo journalctl -u caddy --no-pager -n 50
 ```
 
-Cadangkan database, volume storage, dan `.env.docker` ke lokasi privat di luar VPS. Jangan menjalankan `docker compose down -v`. Skrip tidak mengatur firewall, backup terjadwal, SMTP, atau otomatisasi artikel SEO.
+Cadangkan database, volume storage, dan `.env.docker` ke lokasi privat di luar VPS. Jangan menjalankan `docker compose down -v`. Skrip tidak mengatur firewall, backup terjadwal, SMTP, atau mesin penulis artikel.
+
+## Mesin penulis artikel
+
+Opsional. Tanpa langkah ini, website berjalan seperti biasa dan kotak **Tulis artikel dengan AI** tidak tampil.
+
+1. Jalankan mesinnya di VPS yang sama, mengikuti bagian B di README proyek SEO-Automation. Container `seo-automation` memakai jaringan `bulih-bali_default` dan tidak membuka port.
+2. Tambahkan dua baris ini ke `~/bulih-bali/.env.docker`. Tokennya sama dengan `TOKEN_PENYU` di mesin.
+
+```dotenv
+ARTICLE_ENGINE_URL=http://seo-automation:8080
+ARTICLE_ENGINE_TOKEN=
+```
+
+3. Cadangkan database, lalu bangun ulang aplikasi dan jalankan migrasi. Migrasi menambah satu tabel, `article_requests`.
+
+```bash
+cd ~/bulih-bali
+sudo docker compose --env-file .env.docker build app
+sudo docker compose --env-file .env.docker run --rm app php artisan migrate --force
+sudo docker compose --env-file .env.docker up -d app scheduler
+```
+
+Untuk memeriksa sambungannya, jalankan `sudo docker compose --env-file .env.docker exec app php artisan articles:sync-requests`. Untuk mematikannya, kosongkan `ARTICLE_ENGINE_URL` dan jalankan `up -d app scheduler` lagi. Langkah ini belum dijalankan pada VPS.
 
 ## Batas pemeriksaan
 

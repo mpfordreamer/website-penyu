@@ -5,6 +5,9 @@
     <div><h1>{{ request()->boolean('trash') ? 'Sampah artikel' : 'Kelola artikel' }}</h1><p>Konten Inggris dan Indonesia dapat diterbitkan secara terpisah.</p></div>
     <a class="button" href="{{ route('admin.articles.create') }}">Tambah artikel</a>
 </div>
+@if($articleRequests)
+    @include('admin.articles.requests')
+@endif
 <div class="admin-tools">
     <nav aria-label="Status artikel"><a href="{{ route('admin.articles.index') }}" @unless(request()->boolean('trash')) aria-current="page" @endunless>Artikel aktif</a><a href="{{ route('admin.articles.index', ['trash' => 1]) }}" @if(request()->boolean('trash')) aria-current="page" @endif>Sampah</a></nav>
     <form method="get" class="admin-search">
