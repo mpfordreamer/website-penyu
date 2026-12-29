@@ -1,77 +1,125 @@
-# Setup VPS Ubuntu 24.04
+# Memasang di VPS
 
-Setup ini menjalankan Laravel dan Apache, MySQL 8.4, serta scheduler Laravel melalui Docker. Caddy berjalan pada host untuk menyediakan HTTPS dan meneruskan request ke `127.0.0.1:8080`. Vercel tidak digunakan untuk deployment ini.
+Website, MySQL, dan scheduler berjalan dengan Docker di VPS Ubuntu atau Debian. HTTPS diurus oleh panel yang sudah ada, misalnya 1Panel. Bila port 80 dan 443 kosong, skrip memasang Caddy untuk itu. Vercel tidak dipakai.
 
-## Persiapan
+## 1. Siapkan
 
-- Gunakan VPS Ubuntu 24.04 baru dengan akses SSH dan `sudo`. RAM 4 GB disarankan untuk proses build dan MySQL, dengan disk minimal 20 GB.
-- Arahkan DNS A domain ke IPv4 VPS. Jika ada record AAAA, pastikan IPv6 tersebut juga menuju VPS yang sama dan dapat diakses.
-- Izinkan TCP 80 dan 443 pada firewall VPS serta firewall provider. Pertahankan port SSH yang Anda gunakan. Port 8080 hanya tersedia di loopback dan MySQL tidak diterbitkan ke host.
-- Pastikan repository Git dapat diakses dari VPS. Untuk repository privat, siapkan SSH deploy key dengan akses baca. Jangan memasukkan token atau password dalam URL repository.
-- Skrip memerlukan port 80, 443, dan 8080 belum digunakan. Skrip tidak ditujukan untuk migrasi instalasi yang sudah ada.
+- Arahkan DNS A domain atau subdomain website ke IP VPS.
+- RAM 2 GB cukup bila ada swap 2 GB, juga bila n8n berjalan di VPS yang sama. Skrip berhenti dan menampilkan perintah swap bila RAM dan swap kurang dari 3 GB.
+- Disk kosong minimal 10 GB.
 
-## Salin dan jalankan
+| Container | Memori saat diuji di laptop |
+|---|---|
+| Website | 45 MB, naik saat ramai |
+| MySQL | 200 MB |
+| Scheduler | 35 MB |
+| Mesin penulis | 30 MB |
 
-Dari PowerShell di folder proyek Windows, salin blok berikut. Isi alamat IP serta username SSH ketika diminta. Skrip lokal diunggah langsung sehingga tidak perlu melakukan commit atau push untuk mengirim skrip setup.
+## 2. Pasang website
+
+Dari PowerShell di folder proyek ini:
 
 ```powershell
-$vpsAddress = Read-Host 'Alamat IP VPS'
-$vpsUser = Read-Host 'Username SSH VPS'
-scp .\scripts\setup-ubuntu.sh "${vpsUser}@${vpsAddress}:setup-ubuntu.sh"
-if ($LASTEXITCODE -ne 0) { throw 'Upload skrip gagal.' }
-ssh -t "${vpsUser}@${vpsAddress}" 'bash ~/setup-ubuntu.sh'
+$vps = Read-Host 'username@IP VPS'
+scp .\scripts\setup-ubuntu.sh "${vps}:setup-ubuntu.sh"
+ssh -t $vps 'bash ~/setup-ubuntu.sh'
 ```
 
-Jika SSH memakai port khusus, tambahkan `-P PORT` pada `scp` dan `-p PORT` pada `ssh`.
+Bila SSH memakai port khusus, tambahkan `-P PORT` pada `scp` dan `-p PORT` pada `ssh`.
 
-Skrip meminta URL repository, domain, dan nomor WhatsApp. Password MySQL serta APP_KEY dibuat acak dan disimpan di `~/bulih-bali/.env.docker` dengan izin privat. Username admin adalah `balibulihpenyu`, dengan password baru yang dimasukkan melalui prompt tersembunyi.
+Skrip meminta URL repository, domain, nomor WhatsApp, dan password admin baru. Username admin adalah `balibulihpenyu`. Skrip memakai Docker yang sudah ada, membuat password database acak di `~/bulih-bali/.env.docker`, lalu menampilkan port website. Port itu 8080, atau angka berikutnya bila sudah dipakai.
 
-Skrip mengubah `bootstrap/app.php` pada clone VPS untuk membaca `TRUSTED_PROXIES`. Hanya loopback dan gateway jaringan Docker yang dipercaya. Pengaturan ini menjaga URL HTTPS dan informasi request dari Caddy. Perubahan source pada VPS ini perlu dipertahankan ketika memperbarui repository. Jika jaringan Docker dibuat ulang dan alamat gateway berubah, perbarui `TRUSTED_PROXIES` lalu buat ulang container aplikasi serta scheduler.
+Skrip hanya untuk pemasangan pertama. Bila gagal di tengah jalan, jangan hapus folder atau volume. Baca pesannya, lalu lanjutkan dari langkah yang gagal.
 
-## Data dan verifikasi
+## 3. Hubungkan domain di 1Panel
 
-Instalasi membuat database baru dan mengimpor tiga artikel awal dari repository. Artikel yang ditambahkan lewat admin lokal, akun lokal, foto upload, dan analitik lokal tidak otomatis dipindahkan. Migrasi data tersebut memerlukan cadangan database dan storage tersendiri.
+1. Buka *Websites > Create > Reverse Proxy*.
+2. Isi domain website. Alamat tujuannya `http://127.0.0.1:PORT`, dengan port dari skrip.
+3. Di pengaturan website itu, buka *HTTPS*, pilih atau buat sertifikat, lalu alihkan HTTP ke HTTPS.
+4. Buka `https://DOMAIN/up`, lalu `https://DOMAIN/admin`.
 
-Skrip menjalankan audit dependensi produksi, migrasi tanpa reset, impor artikel awal, health check container, dan pemeriksaan `/up` melalui loopback serta HTTPS. Audit yang gagal menghentikan setup untuk ditinjau. Pemeriksaan `/up` tidak menggantikan pengujian homepage, login, CRUD artikel, upload foto, atau klik WhatsApp.
+Panel harus meneruskan `Host`, `X-Forwarded-For`, dan `X-Forwarded-Proto`. Bila halaman tampil tanpa gaya, `X-Forwarded-Proto` belum diteruskan.
 
-Skrip bersifat instalasi awal dan berhenti jika folder atau volume Bulih Bali sudah ada. Bila terjadi kegagalan setelah folder dibuat, data dipertahankan. Jangan menghapus folder, volume, atau mengganti kunci untuk mencoba ulang. Periksa pesan error dan lanjutkan langkah yang gagal secara terarah.
+## 4. Pasang mesin penulis
 
-Untuk melihat status dan log, jalankan pada VPS.
+Boleh dilewati. Tanpa mesin ini, website berjalan seperti biasa dan kotak **Tulis artikel dengan AI** tidak tampil.
 
-```bash
-cd ~/bulih-bali
-sudo docker compose --env-file .env.docker ps
-sudo docker compose --env-file .env.docker logs --tail=100 app scheduler
-sudo journalctl -u caddy --no-pager -n 50
-```
+**Matikan dulu mesin di komputer lain** yang memakai Google Sheet yang sama. Bila keduanya menyala, satu topik bisa ditulis dua kali.
 
-Cadangkan database, volume storage, dan `.env.docker` ke lokasi privat di luar VPS. Jangan menjalankan `docker compose down -v`. Skrip tidak mengatur firewall, backup terjadwal, SMTP, atau mesin penulis artikel.
-
-## Mesin penulis artikel
-
-Opsional. Tanpa langkah ini, website berjalan seperti biasa dan kotak **Tulis artikel dengan AI** tidak tampil.
-
-1. Jalankan mesinnya di VPS yang sama, mengikuti bagian B di README proyek SEO-Automation. Container `seo-automation` memakai jaringan `bulih-bali_default` dan tidak membuka port.
-2. Tambahkan dua baris ini ke `~/bulih-bali/.env.docker`. Tokennya sama dengan `TOKEN_PENYU` di mesin.
+1. Pasang mesinnya di VPS yang sama, mengikuti bagian B di README proyek SEO-Automation.
+2. Isi dua baris ini di `~/bulih-bali/.env.docker`. Tokennya sama dengan `TOKEN_PENYU` di mesin.
 
 ```dotenv
 ARTICLE_ENGINE_URL=http://seo-automation:8080
 ARTICLE_ENGINE_TOKEN=
 ```
 
-3. Cadangkan database, lalu bangun ulang aplikasi dan jalankan migrasi. Migrasi menambah satu tabel, `article_requests`.
+3. Terapkan, lalu periksa sambungannya:
 
 ```bash
 cd ~/bulih-bali
-sudo docker compose --env-file .env.docker build app
-sudo docker compose --env-file .env.docker run --rm app php artisan migrate --force
 sudo docker compose --env-file .env.docker up -d app scheduler
+sudo docker compose --env-file .env.docker exec app php artisan articles:sync-requests
 ```
 
-Untuk memeriksa sambungannya, jalankan `sudo docker compose --env-file .env.docker exec app php artisan articles:sync-requests`. Untuk mematikannya, kosongkan `ARTICLE_ENGINE_URL` dan jalankan `up -d app scheduler` lagi. Langkah ini belum dijalankan pada VPS.
+Alamat `http://seo-automation:8080` tetap sama walaupun port website berubah, karena keduanya bertemu di jaringan Docker.
 
-## Batas pemeriksaan
+## 5. Pindahkan data dari laptop
 
-Sintaks Bash diperiksa dengan `bash -n` dalam container sementara tanpa jaringan dan dengan filesystem read-only. Potongan Python diperiksa dan dijalankan pada fixture lokal dengan data uji untuk memastikan nilai environment tidak berulang dan konfigurasi produksi terisi. Hasil transformasi `bootstrap/app.php` lolos pemeriksaan sintaks PHP. `git diff --check` juga berhasil.
+Boleh dilewati. Website baru berisi tiga artikel awal dari repository. Langkah ini membawa semua artikel, draf, foto, dan data mesin. **Isi database di VPS diganti**, termasuk akun admin, jadi lakukan sebelum website dipakai.
 
-Konfigurasi disusun berdasarkan repository saat ini. Instalasi pada VPS pengguna belum dijalankan. Hasil build, audit dependensi, penerbitan sertifikat HTTPS, dan pengujian aplikasi di VPS harus dibuktikan saat skrip dijalankan.
+Di PowerShell laptop, setelah mesin di laptop dimatikan:
+
+```powershell
+mkdir pindahan; cd pindahan
+docker exec bulih-bali-db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --no-tablespaces --single-transaction -u$MYSQL_USER $MYSQL_DATABASE > /tmp/bulih.sql'
+docker cp bulih-bali-db:/tmp/bulih.sql .
+docker cp bulih-bali-app:/var/www/html/storage/app/article-images .
+docker cp seo-automation:/data data-mesin
+cd ..
+scp -r pindahan "${vps}:"
+```
+
+Di VPS. Ganti `DOMAIN` di baris `sed`, supaya tautan draf di Google Sheet mengarah ke website baru:
+
+```bash
+cd ~/bulih-bali
+sudo docker compose --env-file .env.docker exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE' < ~/pindahan/bulih.sql
+sudo docker cp ~/pindahan/article-images/. bulih-bali-app:/var/www/html/storage/app/article-images/
+sudo docker compose --env-file .env.docker exec app chown -R www-data:www-data storage/app/article-images
+sudo docker compose --env-file .env.docker exec app php artisan migrate --force
+
+sed -i 's#http://127.0.0.1:8080#https://DOMAIN#g' ~/pindahan/data-mesin/*.json
+cd ~/seo-automation
+sudo docker compose stop
+sudo docker run --rm -u 0 -v seo-automation_data:/data -v ~/pindahan/data-mesin:/dari:ro seo-automation:local sh -c 'cp -r /dari/. /data/ && chown -R node:node /data'
+sudo docker compose start
+```
+
+Folder `pindahan` berisi data pribadi. Hapus di laptop dan VPS setelah website baru diperiksa.
+
+## Memperbarui
+
+Cadangkan database lebih dulu.
+
+```bash
+cd ~/bulih-bali
+git pull
+sudo docker compose --env-file .env.docker build app
+sudo docker compose --env-file .env.docker run --rm app php artisan migrate --force
+sudo docker compose --env-file .env.docker up -d
+```
+
+## Status, log, dan cadangan
+
+```bash
+cd ~/bulih-bali
+sudo docker compose --env-file .env.docker ps
+sudo docker compose --env-file .env.docker logs --tail=100 app scheduler
+```
+
+Cadangkan database, volume storage, dan `.env.docker` ke tempat privat di luar VPS. Jangan menjalankan `docker compose down -v`, karena itu menghapus semua data. Skrip tidak mengatur firewall, cadangan terjadwal, atau SMTP.
+
+## Yang sudah dan belum diuji
+
+Sudah diuji di laptop: skrip dengan port 80, 443, dan 8080 terpakai (perintah Docker dan paketnya tiruan), pemulihan salinan database, URL HTTPS di belakang proxy, dan 120 permintaan bersamaan dalam batas memori. Belum diuji: pemasangan di VPS sungguhan, 1Panel, dan sertifikatnya.

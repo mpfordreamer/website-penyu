@@ -1,14 +1,20 @@
-import { unsupportedNumbers } from './facts.mjs';
+import { hostOf, unsupportedNumbers } from './facts.mjs';
+import { stylePhrases, withoutDashes } from './style.mjs';
 
 export const line = text => String(text ?? '').replace(/\s+/g, ' ').trim();
 
 // Laravel admin forms may store sources as "name | url" lines, so a pipe inside a name breaks them.
-export const sourceName = (title, url) => line(String(title ?? '').replace(/\|/g, '-')).slice(0, 120).trim() || line(url).slice(0, 120);
+// Some pages have their own address as title. The name of the website says more to a reader.
+// Search engines add "[PDF]" in front of a title and cut a long one off with dots.
+export const sourceName = (title, url) => {
+  const name = line(String(title ?? '').replace(/^\s*\[(?:pdf|docx?|pptx?)\]\s*/i, '').replace(/\||—/g, '-')).slice(0, 120).replace(/[\s-]*(?:\.{3}|…)\s*$/, '').trim();
+  return name && !/^(https?:\/\/|www\.)\S*$|^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(name) ? name : hostOf(url) || line(url).slice(0, 120);
+};
 
-const plainText = text => line(String(text ?? '')
+const plainText = text => line(withoutDashes(String(text ?? '')
   .replace(/\[([^\]]*)\]\([^)\s]*\)/g, '$1')
   .replace(/\*\*|__|`/g, '')
-  .replace(/^\s*(?:#{1,6}|[-*])\s+/gm, ''));
+  .replace(/^\s*(?:#{1,6}|[-*])\s+/gm, '')));
 
 export const validatePlan = (plan, { site, knownSlugs = [] }) => {
   const problems = [];
@@ -19,9 +25,9 @@ export const validatePlan = (plan, { site, knownSlugs = [] }) => {
   const queries = [...new Set((Array.isArray(plan?.queries) ? plan.queries : []).map(line).filter(Boolean))].slice(0, 5);
   if (queries.length < 3) problems.push('kueri kurang dari 3');
   if (problems.length) throw new Error(`[seo-retry] Rencana artikel tidak valid: ${problems.join(', ')}.`);
-  const image = Number.isInteger(plan.image) && site.images[plan.image] ? plan.image : site.images.length ? 0 : null;
+  const image = Number.isInteger(plan.image) && site.images[plan.image] ? plan.image : null;
   const overlap = (Array.isArray(plan.overlap) ? plan.overlap : []).filter(s => knownSlugs.includes(s));
-  return { slug, category, image, queries, overlap, question: line(plan.question) };
+  return { slug, category, image, queries, overlap, question: line(plan.question), unclear: plan.unclear === true };
 };
 
 // Model output -> plain database fields. Fact IDs are kept aside, never published.
@@ -57,6 +63,8 @@ export const articleProblems = ({ translation, ids }, { support, allowedIds }) =
     if (bad.length) problems.push(`${place}: angka tanpa sumber (${bad.join(', ')})`);
     if (/<\/?[a-z][^>]*>/i.test(text)) problems.push(`${place}: memuat HTML`);
     if (/https?:\/\/|www\./i.test(text)) problems.push(`${place}: memuat alamat web`);
+    const stock = stylePhrases(text);
+    if (stock.length) problems.push(`${place}: frasa khas AI (${stock.join('; ')}), tulis ulang dengan kalimat biasa`);
   };
   for (const key of ['title', 'summary', 'meta_title', 'meta_description']) check(translation[key], key);
   translation.sections.forEach((section, s) => {

@@ -13,11 +13,11 @@ class Article extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['slug', 'writer_name', 'writer_type', 'image_index', 'image_path', 'image_mime', 'image_width', 'image_height', 'image_alt_en', 'image_alt_id'];
+    protected $fillable = ['slug', 'writer_name', 'writer_type', 'image_index', 'image_path', 'image_mime', 'image_width', 'image_height', 'image_alt_en', 'image_alt_id', 'image_credit'];
 
     protected function casts(): array
     {
-        return ['image_index' => 'integer'];
+        return ['image_index' => 'integer', 'image_credit' => 'array'];
     }
 
     public function translations(): HasMany
@@ -35,7 +35,7 @@ class Article extends Model
     public function photo(string $locale): ?array
     {
         if ($this->image_path && Storage::disk('article_images')->exists($this->image_path) && trim((string) $this->{'image_alt_'.$locale})) {
-            return ['url' => Seo::url('article.photo', ['article' => $this->id, 'file' => $this->image_path]), 'alt' => $this->{'image_alt_'.$locale}, 'width' => $this->image_width, 'height' => $this->image_height];
+            return ['url' => Seo::url('article.photo', ['article' => $this->id, 'file' => $this->image_path]), 'alt' => $this->{'image_alt_'.$locale}, 'width' => $this->image_width, 'height' => $this->image_height, 'credit' => $this->image_credit];
         }
         if ($this->image_index === null) {
             return null;
@@ -55,6 +55,6 @@ class Article extends Model
             return null;
         }
 
-        return ['url' => Seo::absolute($path), 'alt' => $alt, 'width' => $size[0], 'height' => $size[1]];
+        return ['url' => Seo::absolute($path), 'alt' => $alt, 'width' => $size[0], 'height' => $size[1], 'credit' => null];
     }
 }

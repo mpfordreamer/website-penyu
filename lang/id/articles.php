@@ -6,6 +6,8 @@ return [
     'title' => 'Artikel dan Panduan Konservasi',
     'intro' => 'Bacaan praktis mengenai penyelamatan penyu, upaya konservasi di Nusa Penida, dan cara pengunjung ikut menjaga habitat pesisir.',
     'breadcrumb_label' => 'Navigasi halaman',
+    'photo_by' => 'Foto:',
+    'photo_changed' => 'ukuran disesuaikan',
     'sources_title' => 'Sumber dan referensi',
     'related_title' => 'Artikel lainnya',
     'visit_cta_title' => 'Rencanakan Kunjungan ke Bulih Bali',

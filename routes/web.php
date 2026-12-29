@@ -29,6 +29,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/articles/{article}/delete', [ArticleController::class, 'confirm'])->name('articles.delete');
         Route::delete('/articles/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy');
         Route::post('/articles/{article}/restore', [ArticleController::class, 'restore'])->whereNumber('article')->name('articles.restore');
+        Route::get('/article-requests/{articleRequest}', [ArticleRequestController::class, 'show'])->whereUuid('articleRequest')->name('article-requests.show');
         Route::middleware('throttle:10,1')->group(function (): void {
             Route::post('/article-requests', [ArticleRequestController::class, 'store'])->name('article-requests.store');
             Route::post('/article-requests/{articleRequest}/retry', [ArticleRequestController::class, 'retry'])->whereUuid('articleRequest')->name('article-requests.retry');

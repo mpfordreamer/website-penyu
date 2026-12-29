@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 const filled = value => typeof value === 'string' && value.trim() !== '';
 const list = (value, minimum = 0) => Array.isArray(value) && value.length >= minimum;
 
+const zone = timeZone => {
+  try { return filled(timeZone) && !!new Intl.DateTimeFormat('en', { timeZone }); } catch { return false; }
+};
+
 export const checkSite = site => {
   const problems = [];
   const web = url => typeof url === 'string' && /^https:\/\//i.test(url);
@@ -14,6 +18,8 @@ export const checkSite = site => {
   for (const key of ['name', 'tone', 'audience', 'writer_name']) if (!filled(site[key])) problems.push(`${key} kosong`);
   if (!['Person', 'Organization'].includes(site.writer_type)) problems.push('writer_type harus Person atau Organization');
   if (!Number.isInteger(site.max_per_day) || site.max_per_day < 1) problems.push('max_per_day harus angka minimal 1');
+  const daily = site.daily_topic;
+  if (daily !== undefined && !(Number.isInteger(daily?.from) && daily.from >= 0 && daily.from <= 23 && zone(daily.timezone))) problems.push('daily_topic perlu from (jam 0 sampai 23) dan timezone, misalnya Asia/Makassar');
   for (const key of ['brand_facts', 'trusted_domains']) if (!list(site[key]) || !site[key].every(filled)) problems.push(`${key} harus berupa daftar teks, boleh kosong`);
   if (!languages) problems.push('languages harus kode 2 huruf, tanpa pengulangan');
   else {

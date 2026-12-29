@@ -2,17 +2,17 @@
 
 namespace App\Services;
 
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use SplFileInfo;
 
 class ArticlePhoto
 {
-    public function store(UploadedFile $file): array
+    public function store(SplFileInfo $file): array
     {
         $size = @getimagesize($file->getPathname());
-        if (! $size || $size[0] * $size[1] > 20000000 || ! function_exists('imagecreatefromstring')) {
+        if (! $size || ! in_array($size['mime'], ['image/jpeg', 'image/png', 'image/webp'], true) || $size[0] * $size[1] > 20000000 || ! function_exists('imagecreatefromstring')) {
             throw ValidationException::withMessages(['photo' => 'Foto harus valid, maksimal 20 megapiksel, dan diproses melalui backend Docker.']);
         }
         $image = @imagecreatefromstring(file_get_contents($file->getPathname()));

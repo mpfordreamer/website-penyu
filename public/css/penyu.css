@@ -513,6 +513,8 @@ textarea { resize: vertical; }
 .article-detail__header .lead { margin-top: 1.25rem; }
 .article-detail__photo { margin-top: 2rem; max-width: 52rem; }
 .article-detail__photo img { object-position: 50% 25%; }
+.photo-credit { max-width: 52rem; margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.photo-credit__link { color: inherit; outline-offset: 0; }
 .article-detail__aside .button { width: 100%; }
 .article-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.25rem; color: var(--muted); font-size: 0.95rem; }
 .article-supporting { display: grid; gap: 0.75rem; margin-top: 1.5rem; }

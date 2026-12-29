@@ -42,6 +42,7 @@
             <label for="image_index">Foto galeri<select id="image_index" name="image_index"><option value="">Tanpa foto galeri</option>@foreach(config('bulih.gallery') as $index => $path)<option value="{{ $index }}" @selected((string) old('image_index', $article->image_index) !== '' && (string) old('image_index', $article->image_index) === (string) $index)>Foto {{ $index + 1 }}</option>@endforeach</select></label>
             <label for="photo">Upload foto baru<input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help"></label>
             <p id="photo-help" class="admin-help">JPEG, PNG, atau WebP. Maksimal 5 MB dan 20 megapiksel. Upload diprioritaskan dari foto galeri.</p>
+            <x-photo-credit :credit="$article->image_credit" locale="id" />
             @if($article->image_path)<label class="admin-check"><input type="checkbox" name="remove_photo" value="1">Hapus foto upload saat disimpan</label>@endif
             @foreach(['en' => 'Inggris', 'id' => 'Indonesia'] as $language => $label)<label for="image_alt_{{ $language }}">Alt foto {{ $label }}<input id="image_alt_{{ $language }}" name="image_alt_{{ $language }}" value="{{ old('image_alt_'.$language, $article->{'image_alt_'.$language}) }}" maxlength="500"></label>@endforeach
         </fieldset>

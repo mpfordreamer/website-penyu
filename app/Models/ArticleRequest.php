@@ -11,7 +11,7 @@ class ArticleRequest extends Model
 {
     use HasUuids;
 
-    public const STAGES = ['' => 'Menunggu', 'plan' => 'Rencana', 'search' => 'Cari', 'read' => 'Baca sumber', 'write' => 'Tulis', 'translate' => 'Terjemah', 'review' => 'Tinjau', 'done' => 'Draf siap'];
+    public const STAGES = ['' => 'Menunggu', 'plan' => 'Rencana', 'search' => 'Cari', 'read' => 'Baca sumber', 'write' => 'Tulis', 'translate' => 'Terjemah', 'review' => 'Tinjau', 'image' => 'Pilih foto', 'done' => 'Draf siap'];
 
     protected $fillable = ['topic', 'status', 'stage', 'error', 'generation', 'article_id', 'sent_at'];
 

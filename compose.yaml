@@ -1,4 +1,8 @@
 name: bulih-bali
+# Memory and log limits, so a small server stays usable next to other services.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
 services:
   app:
     container_name: bulih-bali-app
@@ -13,17 +17,22 @@ services:
       SESSION_DRIVER: database
       CACHE_STORE: database
       LOG_CHANNEL: stderr
+      # The port is open on this machine only, so requests come from its reverse proxy.
+      TRUSTED_PROXIES: PRIVATE_SUBNETS
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:${APP_PORT:-8080}:80"
     volumes:
       - app_storage:/var/www/html/storage
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
+    mem_limit: 600m
+    logging: *logging
   db:
     container_name: bulih-bali-db
     image: mysql:8.4
+    command: ["--performance-schema=OFF", "--skip-log-bin", "--max-connections=40", "--table-open-cache=400"]
     environment:
       MYSQL_DATABASE: bulih
       MYSQL_USER: ${DB_USERNAME}
@@ -37,6 +46,8 @@ services:
       timeout: 5s
       retries: 30
     restart: unless-stopped
+    mem_limit: 600m
+    logging: *logging
   scheduler:
     container_name: bulih-bali-scheduler
     image: bulih-bali-app:local
@@ -49,6 +60,8 @@ services:
       SESSION_DRIVER: database
       CACHE_STORE: database
       LOG_CHANNEL: stderr
+      # The port is open on this machine only, so requests come from its reverse proxy.
+      TRUSTED_PROXIES: PRIVATE_SUBNETS
     user: www-data
     command: ["php", "artisan", "schedule:work"]
     volumes:
@@ -59,6 +72,8 @@ services:
     healthcheck:
       disable: true
     restart: unless-stopped
+    mem_limit: 600m
+    logging: *logging
 volumes:
   mysql_data:
   app_storage:

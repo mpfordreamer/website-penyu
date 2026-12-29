@@ -27,6 +27,14 @@ class ArticleRequestController extends Controller
         return redirect()->route('admin.articles.index')->with('status', 'Topik masuk antrean. Penulisan dimulai otomatis.');
     }
 
+    // The address that the shared sheet shows. It exists before the draft does.
+    public function show(ArticleRequest $articleRequest)
+    {
+        return $articleRequest->article
+            ? redirect()->route('admin.articles.edit', ['article' => $articleRequest->article, 'locale' => 'en'])
+            : redirect()->route('admin.articles.index');
+    }
+
     public function retry(ArticleRequest $articleRequest)
     {
         abort_unless(ArticleEngine::enabled(), 404);

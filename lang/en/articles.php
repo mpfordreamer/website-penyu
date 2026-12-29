@@ -6,6 +6,8 @@ return [
     'title' => 'Conservation Articles and Guides',
     'intro' => 'Practical reading on sea turtle rescue, conservation work in Nusa Penida, and how visitors can help protect coastal habitats.',
     'breadcrumb_label' => 'Breadcrumb',
+    'photo_by' => 'Photo:',
+    'photo_changed' => 'resized',
     'sources_title' => 'Sources and references',
     'related_title' => 'More articles',
     'visit_cta_title' => 'Plan a Visit to Bulih Bali',

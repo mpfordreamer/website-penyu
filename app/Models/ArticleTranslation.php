@@ -86,6 +86,18 @@ class ArticleTranslation extends Model
         return Validator::make(['record' => $record], $rules)->validate()['record'];
     }
 
+    /** Only after a person approved it. False means that it was public already, and its dates stay as they were. */
+    public function publish(): bool
+    {
+        if ($this->status === 'published') {
+            return false;
+        }
+        self::validateRecord($this->importRecord(), publishing: true);
+        $this->article->validatePhotoForPublication($this->locale);
+
+        return $this->forceFill(['status' => 'published', 'reviewed_at' => now(), 'published_at' => $this->published_at ?? now(), 'content_updated_at' => now()])->save();
+    }
+
     public function importRecord(): array
     {
         return array_merge($this->only(['locale', ...self::CONTENT_FIELDS]), $this->article->only(['slug', 'writer_name', 'writer_type', 'image_index']));

@@ -27,7 +27,8 @@
     ["Field Notes", "Catatan Lapangan"],
     ["Visitor Guide", "Panduan Pengunjung"]
   ],
-  "max_per_day": 2,
+  "max_per_day": 3,
+  "daily_topic": { "from": 8, "timezone": "Asia/Makassar" },
   "images": [
     { "image_index": 0, "alt": { "en": "Sea turtle at the water’s edge on a beach", "id": "Penyu di tepi air pada sebuah pantai" } },
     { "image_index": 1, "alt": { "en": "A group holding sea turtles on the beach", "id": "Rombongan memegang penyu di pantai" } },

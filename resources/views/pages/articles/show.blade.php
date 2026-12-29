@@ -28,6 +28,7 @@
                 <figure class="photo-frame photo-frame--landscape article-detail__photo" data-image-frame>
                     <x-article-image :photo="$article['photo']" :eager="true" />
                 </figure>
+                <x-photo-credit :credit="$article['photo']['credit']" />
             @endif
         </header>
         <div class="prose article-detail__body">

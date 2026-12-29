@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Instalasi baru Bulih Bali pada VPS Ubuntu 24.04.
+# Instalasi baru Bulih Bali pada VPS Ubuntu atau Debian, juga yang sudah memakai panel seperti 1Panel.
 set -Eeuo pipefail
 trap 'printf "Setup berhenti pada baris %s. Periksa pesan error sebelumnya. Data tidak dihapus.\n" "$LINENO" >&2' ERR
 
 source /etc/os-release
-if [[ "$ID" != ubuntu || "$VERSION_ID" != 24.04 ]]; then
-    printf 'Skrip ini memerlukan Ubuntu 24.04.\n' >&2
+if [[ "$ID" != ubuntu && "$ID" != debian ]]; then
+    printf 'Skrip ini memerlukan Ubuntu atau Debian.\n' >&2
     exit 1
 fi
 
@@ -29,14 +29,33 @@ if [[ -e "$PROJECT_DIR" ]]; then
 fi
 
 sudo -v
-if sudo ss -H -lnt '( sport = :80 or sport = :443 or sport = :8080 )' | grep -q .; then
-    printf 'Port 80, 443, atau 8080 sudah dipakai. Gunakan VPS baru atau sesuaikan layanan yang sudah ada.\n' >&2
+port_used() {
+    sudo ss -H -lnt "( sport = :$1 )" | grep -q .
+}
+# Port 80 atau 443 yang terpakai berarti panel sudah mengurus HTTPS.
+CADDY=yes
+if port_used 80 || port_used 443; then CADDY=no; fi
+APP_PORT=8080
+while port_used "$APP_PORT"; do APP_PORT=$((APP_PORT + 1)); done
+if (( $(awk '/^(MemTotal|SwapTotal):/ { sum += $2 } END { print int(sum / 1024) }' /proc/meminfo) < 3000 )); then
+    printf 'RAM dan swap kurang dari 3 GB, jadi build bisa berhenti di tengah. Buat swap 2 GB dulu:\n' >&2
+    printf '  sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile\n' >&2
+    printf '  echo "/swapfile none swap sw 0 0" | sudo tee -a /etc/fstab\n' >&2
     exit 1
 fi
 
 sudo apt-get update
-sudo apt-get install -y ca-certificates git openssl curl python3 docker.io docker-compose-v2 caddy
-sudo systemctl enable --now docker
+sudo apt-get install -y ca-certificates git openssl curl python3
+# Docker dari panel dipakai apa adanya. Paket docker.io akan berbenturan dengannya.
+if ! sudo docker compose version >/dev/null 2>&1; then
+    if command -v docker >/dev/null; then
+        printf 'Docker sudah ada tanpa plugin Compose. Pasang paket docker-compose-plugin, lalu ulangi.\n' >&2
+        exit 1
+    fi
+    sudo apt-get install -y docker.io docker-compose-v2
+    sudo systemctl enable --now docker
+fi
+if [[ "$CADDY" == yes ]]; then sudo apt-get install -y caddy; fi
 if sudo docker volume inspect bulih-bali_mysql_data >/dev/null 2>&1 || sudo docker volume inspect bulih-bali_app_storage >/dev/null 2>&1; then
     printf 'Volume Bulih Bali sudah tersedia. Skrip berhenti agar kredensial dan data lama tidak berubah.\n' >&2
     exit 1
@@ -50,7 +69,7 @@ cp .env.example .env.docker
 APP_KEY="base64:$(openssl rand -base64 32)"
 DATABASE_PASSWORD="$(openssl rand -hex 32)"
 DATABASE_ROOT_PASSWORD="$(openssl rand -hex 32)"
-export APP_KEY DOMAIN WHATSAPP DATABASE_PASSWORD DATABASE_ROOT_PASSWORD
+export APP_KEY APP_PORT DOMAIN WHATSAPP DATABASE_PASSWORD DATABASE_ROOT_PASSWORD
 
 python3 <<'PY'
 import os
@@ -59,7 +78,7 @@ from pathlib import Path
 path = Path('.env.docker')
 values = {
     'APP_NAME': '"Bulih Bali"', 'APP_ENV': 'production', 'APP_DEBUG': 'false',
-    'APP_KEY': os.environ['APP_KEY'], 'APP_URL': 'https://' + os.environ['DOMAIN'],
+    'APP_KEY': os.environ['APP_KEY'], 'APP_URL': 'https://' + os.environ['DOMAIN'], 'APP_PORT': os.environ['APP_PORT'],
     'DB_CONNECTION': 'mysql', 'DB_HOST': 'db', 'DB_PORT': '3306', 'DB_DATABASE': 'bulih',
     'DB_USERNAME': 'bulih_app', 'DB_PASSWORD': os.environ['DATABASE_PASSWORD'],
     'MYSQL_ROOT_PASSWORD': os.environ['DATABASE_ROOT_PASSWORD'],
@@ -75,17 +94,6 @@ for line in path.read_text().splitlines():
     lines.append(key + '=' + values.pop(key) if key in values else line)
 lines.extend(key + '=' + value for key, value in values.items())
 path.write_text('\n'.join(lines) + '\n')
-
-# Percayai hanya alamat reverse proxy yang akan ditentukan setelah jaringan dibuat.
-bootstrap = Path('bootstrap/app.php')
-source = bootstrap.read_text()
-anchor = '        $middleware->web(prepend:'
-if '$middleware->trustProxies(' in source:
-    raise SystemExit('Konfigurasi trusted proxy sudah ada. Periksa konfigurasi tersebut sebelum melanjutkan.')
-if source.count(anchor) != 1:
-    raise SystemExit('Struktur bootstrap/app.php berbeda. Konfigurasi trusted proxy perlu diperiksa.')
-source = source.replace(anchor, "        $middleware->trustProxies(at: env('TRUSTED_PROXIES', []));\n" + anchor)
-bootstrap.write_text(source)
 PY
 unset APP_KEY DATABASE_PASSWORD DATABASE_ROOT_PASSWORD
 
@@ -94,9 +102,6 @@ bulih_compose() {
 }
 
 bulih_compose up -d --wait --wait-timeout 180 db
-GATEWAY="$(sudo docker network inspect bulih-bali_default --format '{{(index .IPAM.Config 0).Gateway}}')"
-[[ -n "$GATEWAY" ]]
-printf 'TRUSTED_PROXIES=127.0.0.1,%s\n' "$GATEWAY" >> .env.docker
 
 bulih_compose build app
 bulih_compose run --rm --no-deps app composer audit --locked --no-dev
@@ -107,12 +112,23 @@ bulih_compose up -d --wait --wait-timeout 180 app scheduler
 printf '\nBuat password admin baru yang kuat, minimal 12 karakter. Input disembunyikan.\n'
 bulih_compose exec app php artisan admin:create balibulihpenyu </dev/tty
 
+bulih_compose ps
+curl --fail --silent --show-error "http://127.0.0.1:$APP_PORT/up" >/dev/null
+printf '\nLayanan lokal berhasil diperiksa. Folder: %s\n' "$PROJECT_DIR"
+printf 'Cadangkan database, storage, dan .env.docker secara privat. Jangan menjalankan docker compose down -v.\n'
+
+if [[ "$CADDY" == no ]]; then
+    printf '\nPort 80 atau 443 dipakai panel. Di panel, buat reverse proxy dari %s ke http://127.0.0.1:%s dan aktifkan HTTPS.\n' "$DOMAIN" "$APP_PORT"
+    printf 'Lalu buka https://%s/up dan https://%s/admin\n' "$DOMAIN" "$DOMAIN"
+    exit 0
+fi
+
 sudo mkdir -p /etc/caddy/sites-enabled
 if sudo test -e /etc/caddy/sites-enabled/bulih-bali.caddy; then
     printf 'Konfigurasi Caddy Bulih Bali sudah ada. File tidak ditimpa.\n' >&2
     exit 1
 fi
-printf '%s {\n    reverse_proxy 127.0.0.1:8080\n}\n' "$DOMAIN" | sudo tee /etc/caddy/sites-enabled/bulih-bali.caddy >/dev/null
+printf '%s {\n    reverse_proxy 127.0.0.1:%s\n}\n' "$DOMAIN" "$APP_PORT" | sudo tee /etc/caddy/sites-enabled/bulih-bali.caddy >/dev/null
 if ! sudo grep -Fxq 'import /etc/caddy/sites-enabled/*' /etc/caddy/Caddyfile; then
     printf '\nimport /etc/caddy/sites-enabled/*\n' | sudo tee -a /etc/caddy/Caddyfile >/dev/null
 fi
@@ -120,9 +136,6 @@ sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl enable --now caddy
 sudo systemctl reload caddy
 
-bulih_compose ps
-curl --fail --silent --show-error http://127.0.0.1:8080/up >/dev/null
-printf '\nLayanan lokal berhasil diperiksa. Verifikasi HTTPS berikut memerlukan DNS dan port 80/443 yang benar.\n'
+printf '\nVerifikasi HTTPS berikut memerlukan DNS dan port 80/443 yang benar.\n'
 curl --fail --silent --show-error --retry 6 --retry-delay 10 --retry-all-errors --connect-timeout 10 --max-time 20 "https://$DOMAIN/up" >/dev/null
-printf '\nWebsite: https://%s\nAdmin: https://%s/admin\nFolder: %s\n' "$DOMAIN" "$DOMAIN" "$PROJECT_DIR"
-printf 'Cadangkan database, storage, dan .env.docker secara privat. Jangan menjalankan docker compose down -v.\n'
+printf '\nWebsite: https://%s\nAdmin: https://%s/admin\n' "$DOMAIN" "$DOMAIN"

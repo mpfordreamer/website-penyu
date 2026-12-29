@@ -19,13 +19,17 @@ class SyncArticleRequests extends Command
 
             return self::SUCCESS;
         }
+        $online = $engine->collect();
         foreach (ArticleRequest::pending()->oldest()->orderBy('id')->get() as $request) {
-            if (! $engine->sync($request)) {
-                ArticleRequest::pending()->update(['error' => ArticleEngine::OFFLINE]);
-                $this->error('The writing engine gave no usable answer. Check ARTICLE_ENGINE_URL, ARTICLE_ENGINE_TOKEN and the engine log.');
-
-                return self::FAILURE;
+            if (! $online || ! ($online = $engine->sync($request))) {
+                break;
             }
+        }
+        if (! $online) {
+            ArticleRequest::pending()->update(['error' => ArticleEngine::OFFLINE]);
+            $this->error('The writing engine gave no usable answer. Check ARTICLE_ENGINE_URL, ARTICLE_ENGINE_TOKEN and the engine log.');
+
+            return self::FAILURE;
         }
 
         return self::SUCCESS;

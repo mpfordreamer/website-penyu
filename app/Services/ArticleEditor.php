@@ -59,9 +59,10 @@ class ArticleEditor
                 }
                 $article->fill(array_intersect_key($data, array_flip(['slug', 'writer_name', 'writer_type', 'image_index', 'image_alt_en', 'image_alt_id'])));
                 if (($data['remove_photo'] ?? false) && ! $upload) {
-                    $article->fill(array_fill_keys(['image_path', 'image_mime', 'image_width', 'image_height'], null));
+                    $article->fill(array_fill_keys(['image_path', 'image_mime', 'image_width', 'image_height', 'image_credit'], null));
                 }
-                $article->fill($upload);
+                // The credit belongs to the photo that the writing engine sent, not to a new upload.
+                $article->fill($upload ? [...$upload, 'image_credit' => null] : []);
                 $translation = $article->exists ? $article->translations()->where('locale', $data['locale'])->lockForUpdate()->first() : null;
                 $translation ??= new ArticleTranslation(['locale' => $data['locale'], 'status' => 'draft']);
                 $translation->fill(array_intersect_key($record, array_flip(ArticleTranslation::CONTENT_FIELDS)));

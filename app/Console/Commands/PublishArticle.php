@@ -24,15 +24,7 @@ class PublishArticle extends Command
 
                     return self::FAILURE;
                 }
-                if ($translation->status === 'published') {
-                    $this->line('Already published. Dates unchanged.');
-
-                    return self::SUCCESS;
-                }
-                ArticleTranslation::validateRecord($translation->importRecord(), publishing: true);
-                $translation->article->validatePhotoForPublication($translation->locale);
-                $translation->forceFill(['status' => 'published', 'reviewed_at' => now(), 'published_at' => $translation->published_at ?? now(), 'content_updated_at' => now()])->save();
-                $this->line('Published '.$this->argument('slug').'/'.$this->argument('locale'));
+                $this->line($translation->publish() ? 'Published '.$this->argument('slug').'/'.$this->argument('locale') : 'Already published. Dates unchanged.');
 
                 return self::SUCCESS;
             });
