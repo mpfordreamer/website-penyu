@@ -64,39 +64,53 @@ sudo docker compose --env-file .env.docker exec app php artisan articles:sync-re
 
 Alamat `http://seo-automation:8080` tetap sama walaupun port website berubah, karena keduanya bertemu di jaringan Docker.
 
-## 5. Pindahkan data dari laptop
+## 5. Pindahkan artikel dari laptop
 
-Boleh dilewati. Website baru berisi tiga artikel awal dari repository. Langkah ini membawa semua artikel, draf, foto, dan data mesin. **Isi database di VPS diganti**, termasuk akun admin, jadi lakukan sebelum website dipakai.
+Boleh dilewati. Website baru berisi tiga artikel awal dari repository. Langkah ini membawa artikel, draf, permintaan topik, foto, dan data mesin. **Semua artikel di VPS diganti** oleh versi laptop. Akun admin, pesan, dan statistik di VPS tidak berubah.
 
-Di PowerShell laptop, setelah mesin di laptop dimatikan:
+Kerjakan **sebelum mesin di VPS dinyalakan pertama kali**. Mesin yang menyala tanpa datanya tidak mengenal baris lama di Google Sheet.
+
+Di PowerShell laptop, matikan mesinnya lebih dulu, lalu salin datanya:
 
 ```powershell
-mkdir pindahan; cd pindahan
-docker exec bulih-bali-db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --no-tablespaces --single-transaction -u$MYSQL_USER $MYSQL_DATABASE > /tmp/bulih.sql'
-docker cp bulih-bali-db:/tmp/bulih.sql .
+docker stop seo-automation
+New-Item -ItemType Directory "$HOME\pindahan-vps"
+Set-Location "$HOME\pindahan-vps"
+docker exec bulih-bali-db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --no-tablespaces --single-transaction -u$MYSQL_USER $MYSQL_DATABASE articles article_translations article_requests > /tmp/artikel.sql'
+docker cp bulih-bali-db:/tmp/artikel.sql .
 docker cp bulih-bali-app:/var/www/html/storage/app/article-images .
 docker cp seo-automation:/data data-mesin
-cd ..
-scp -r pindahan "${vps}:"
+$vps = Read-Host 'username@IP VPS'
+scp -r "$HOME\pindahan-vps" "${vps}:"
 ```
 
-Di VPS. Ganti `DOMAIN` di baris `sed`, supaya tautan draf di Google Sheet mengarah ke website baru:
+Di VPS, cadangkan database. Lanjutkan hanya bila baris terakhirnya `-- Dump completed on ...`:
+
+```bash
+umask 077
+cd ~/bulih-bali
+sudo docker compose --env-file .env.docker exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --no-tablespaces --single-transaction -u$MYSQL_USER $MYSQL_DATABASE' > ~/cadangan-sebelum-pindah.sql
+tail -n 1 ~/cadangan-sebelum-pindah.sql
+umask 022
+```
+
+Perbarui website dengan langkah di **Memperbarui**, supaya tabelnya sama dengan laptop. Lalu pasang datanya. Ganti `DOMAIN` di baris `sed`, supaya tautan di Google Sheet mengarah ke website baru:
 
 ```bash
 cd ~/bulih-bali
-sudo docker compose --env-file .env.docker exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE' < ~/pindahan/bulih.sql
-sudo docker cp ~/pindahan/article-images/. bulih-bali-app:/var/www/html/storage/app/article-images/
+sudo docker compose --env-file .env.docker exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER $MYSQL_DATABASE' < ~/pindahan-vps/artikel.sql
+sudo docker cp ~/pindahan-vps/article-images/. bulih-bali-app:/var/www/html/storage/app/article-images/
 sudo docker compose --env-file .env.docker exec app chown -R www-data:www-data storage/app/article-images
-sudo docker compose --env-file .env.docker exec app php artisan migrate --force
 
-sed -i 's#http://127.0.0.1:8080#https://DOMAIN#g' ~/pindahan/data-mesin/*.json
 cd ~/seo-automation
-sudo docker compose stop
-sudo docker run --rm -u 0 -v seo-automation_data:/data -v ~/pindahan/data-mesin:/dari:ro seo-automation:local sh -c 'cp -r /dari/. /data/ && chown -R node:node /data'
-sudo docker compose start
+sed -i 's#http://127.0.0.1:8080#https://DOMAIN#g' ~/pindahan-vps/data-mesin/*.json
+sudo docker compose up --no-start --build
+sudo docker run --rm -u 0 -v seo-automation_data:/data -v ~/pindahan-vps/data-mesin:/dari:ro seo-automation:local sh -c 'cp -r /dari/. /data/ && chown -R node:node /data'
+sudo docker compose up -d
+sudo docker compose logs
 ```
 
-Folder `pindahan` berisi data pribadi. Hapus di laptop dan VPS setelah website baru diperiksa.
+Folder `pindahan-vps` dan file cadangan berisi data pribadi. Hapus di laptop dan VPS setelah website baru diperiksa.
 
 ## Memperbarui
 

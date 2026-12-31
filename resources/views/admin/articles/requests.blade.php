@@ -1,6 +1,6 @@
 <section class="admin-topic" aria-labelledby="admin-topic-title">
     <h2 id="admin-topic-title">Tulis artikel dengan AI</h2>
-    <p id="admin-topic-help" class="admin-help">Ketik topiknya saja. Hasilnya draf bahasa Inggris dan Indonesia yang Anda periksa sebelum terbit.</p>
+    <p id="admin-topic-help" class="admin-help">Ketik topiknya saja. Artikelnya ditulis dalam bahasa Inggris dan Indonesia. Bila lolos pemeriksaan otomatis, artikel langsung terbit. Bila masih ada masalah, artikel menunggu di sini sebagai draf.</p>
     <form action="{{ route('admin.article-requests.store') }}" method="post" class="admin-topic__form">
         @csrf
         <label for="topic">Topik artikel<input type="text" id="topic" name="topic" value="{{ old('topic') }}" required minlength="3" maxlength="500" autocomplete="off" aria-describedby="admin-topic-help" @error('topic') aria-invalid="true" @enderror></label>
@@ -22,7 +22,7 @@
                             <form action="{{ route('admin.article-requests.retry', $item) }}" method="post">@csrf<button class="button button-secondary" type="submit" aria-label="Coba lagi: {{ $item->topic }}">Coba lagi</button></form>
                         @elseif($item->status === 'done')
                             @if($item->article)
-                                <p><strong>Draf siap.</strong> <a href="{{ route('admin.articles.edit', ['article' => $item->article, 'locale' => 'en']) }}" aria-label="Buka draf: {{ $item->topic }}">Buka draf</a></p>
+                                <p><strong>{{ $item->needsAttention() ? 'Draf siap.' : 'Terbit.' }}</strong> <a href="{{ route('admin.articles.edit', ['article' => $item->article, 'locale' => 'en']) }}" aria-label="{{ $item->needsAttention() ? 'Buka draf' : 'Buka artikel' }}: {{ $item->topic }}">{{ $item->needsAttention() ? 'Buka draf' : 'Buka artikel' }}</a></p>
                             @else
                                 <p>Draf sudah dihapus.</p>
                             @endif

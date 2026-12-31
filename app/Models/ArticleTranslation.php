@@ -86,7 +86,7 @@ class ArticleTranslation extends Model
         return Validator::make(['record' => $record], $rules)->validate()['record'];
     }
 
-    /** Only after a person approved it. False means that it was public already, and its dates stay as they were. */
+    /** After a person approved it, or after the engine found no open problems. False means that it was public already, and its dates stay as they were. */
     public function publish(): bool
     {
         if ($this->status === 'published') {

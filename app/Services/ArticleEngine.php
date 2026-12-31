@@ -29,7 +29,7 @@ class ArticleEngine
         return config('article_engine.url') !== '';
     }
 
-    /** Puts topics from the shared sheet in the same queue as the topic box, and publishes what a person approved there. False means that the engine gave no usable answer. */
+    /** Puts topics from the shared sheet in the same queue as the topic box, and publishes what the engine asks for. False means that the engine gave no usable answer. */
     public function collect(): bool
     {
         try {
@@ -56,6 +56,10 @@ class ArticleEngine
         // The engine keeps asking until it got the result, so a lost report is sent again in the next run.
         try {
             foreach (array_filter((array) $response->json('publish'), Str::isUuid(...)) as $id) {
+                // A finished article that is not saved here yet is asked for again in the next run.
+                if (ArticleRequest::pending()->whereKey($id)->exists()) {
+                    continue;
+                }
                 $this->http()->post('/topics/'.$id.'/published', $this->publish($id));
             }
         } catch (ConnectionException) {
